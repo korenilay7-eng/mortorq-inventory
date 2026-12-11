@@ -1,0 +1,89 @@
+rules_version = '2';
+
+// The website hides buttons people shouldn't press, but anyone can write their own code that
+// talks to our database. These rules run on Google's servers, so they can't be skipped.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function itemPath(itemId) {
+      return /databases/$(database)/documents/items/$(itemId);
+    }
+
+    // True if this same save also moves the item's "out" count by the given amount.
+    function outCountMoves(itemId, amount) {
+      return getAfter(itemPath(itemId)).data.out == get(itemPath(itemId)).data.out + amount;
+    }
+
+    match /admins/{email} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == email;
+      allow read, create, delete: if isAdmin();
+    }
+
+    match /items/{itemId} {
+      function countIsValid() {
+        let quantity = request.resource.data.quantity;
+        return quantity == null || (quantity is int && quantity >= 0);
+      }
+
+      // Anyone may move "out" by one, but never below zero or above how many we own.
+      function outMovedByOne() {
+        let before = resource.data.out;
+        let after = request.resource.data.out;
+        return onlyChanges(['out'])
+          && ((after == before - 1 && after >= 0)
+            || (after == before + 1 && (resource.data.quantity == null || after <= resource.data.quantity)));
+      }
+
+      allow read: if true;
+      allow create: if isAdmin() && countIsValid();
+      allow update: if (isAdmin() && countIsValid()) || outMovedByOne();
+    }
+
+    match /checkouts/{checkoutId} {
+      function isCheckout() {
+        let c = request.resource.data;
+        let item = get(itemPath(c.itemId)).data;
+        return c.keys().hasOnly(['itemId', 'itemName', 'personName', 'checkedOutAt', 'extended', 'returnedAt'])
+          && c.personName is string && c.personName.size() >= 2 && c.personName.size() <= 60
+          && c.itemName == item.name
+          && item.canCheckOut
+          && c.checkedOutAt == request.time
+          && c.extended == false
+          && c.returnedAt == null
+          && outCountMoves(c.itemId, 1);
+      }
+
+      function isExtension() {
+        return onlyChanges(['extended'])
+          && resource.data.extended == false
+          && request.resource.data.extended == true
+          && resource.data.returnedAt == null
+          && request.time < resource.data.checkedOutAt + duration.value(1, 'h');
+      }
+
+      function isReturn() {
+        return onlyChanges(['returnedAt'])
+          && resource.data.returnedAt == null
+          && request.resource.data.returnedAt == request.time
+          && outCountMoves(resource.data.itemId, -1);
+      }
+
+      // A phone knows the random ID of its own checkout and can look that one up.
+      // Only admins can list everyone's. Nobody can delete, so a flag can't be erased.
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isCheckout();
+      allow update: if isExtension() || isReturn();
+    }
+  }
+}
