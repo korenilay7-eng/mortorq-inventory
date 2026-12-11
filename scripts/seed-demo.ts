@@ -45,4 +45,3 @@ await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:si
 
 await env.cleanup();
 console.log("\nDemo ready. On the Admin page, sign in as Demo Admin.\n");
-process.exit(0);
