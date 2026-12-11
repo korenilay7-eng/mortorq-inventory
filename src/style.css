@@ -1,0 +1,126 @@
+:root {
+  --ink: #16181b;
+  --muted: #565c64;
+  --line: #d5d9dd;
+  --page: #f3f4f5;
+  --card: #ffffff;
+  --orange: #ff7a1a;
+  --orange-dark: #a84300; /* for text: the bright orange is too pale to read on white */
+  --red: #b3161b;
+  --green: #17693a;
+  --display: "Barlow Condensed", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font: 700 2.5rem/1 var(--display); }
+h2 { font: 600 1.5rem/1.1 var(--display); }
+h3 { font: 600 1.2rem/1.15 var(--display); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+
+/* Tap targets are at least 44px. Text under 1rem in an input would make iPhones zoom in. */
+input, select, button { min-height: 48px; font: inherit; color: inherit; border-radius: 6px; }
+input, select { width: 100%; padding: 0 0.85rem; border: 1px solid #8a9199; background: var(--card); }
+button { padding: 0 1.1rem; border: 1px solid currentColor; background: transparent; font-weight: 600; cursor: pointer; }
+button.primary { background: var(--orange); border-color: var(--orange); }
+button:hover { filter: brightness(0.94); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+label { font-weight: 600; }
+[aria-invalid="true"] { border: 2px solid var(--red); }
+
+.error { color: var(--red); font-weight: 600; }
+.message:not(:empty) { padding: 0.75rem 1rem; background: #dff1e5; border-radius: 6px; }
+.offline { padding: 0.75rem 1.25rem; background: #ffe3c9; text-align: center; }
+.photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #fff; border-radius: 4px; }
+
+/* Top bar */
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: env(safe-area-inset-top) 1.25rem 0;
+  background: var(--ink); color: #fff;
+}
+.top a { color: inherit; text-decoration: none; }
+.top :focus-visible { outline-color: var(--orange); outline-offset: -4px; }
+.wordmark { padding: 0.9rem 0; font: 700 1.6rem/1 var(--display); }
+.wordmark span { color: var(--orange); }
+.top nav { display: flex; gap: 0.25rem; }
+.top nav a { display: grid; place-items: center; min-height: 56px; padding: 0 1rem; border-bottom: 4px solid transparent; }
+.top nav a[aria-current] { border-color: var(--orange); font-weight: 600; }
+
+/* Inventory */
+.summary { margin-top: 0.4rem; color: var(--muted); }
+.filters { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+.item { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.item h3 { margin-top: 0.35rem; }
+.item a { display: grid; place-items: center; min-height: 44px; margin-top: auto; color: var(--orange-dark); font-weight: 600; }
+.notes { color: var(--muted); font-size: 0.875rem; }
+.stock { font-size: 0.875rem; font-weight: 600; color: var(--green); }
+.stock--some-out { color: var(--orange-dark); }
+.stock--gone { color: var(--red); }
+
+/* Check out */
+.checkout-page { display: grid; gap: 1.5rem; max-width: 460px; margin: 0 auto; }
+.checkout-form { display: grid; gap: 0.4rem; }
+.checkout-form h1 { margin-bottom: 0.75rem; }
+.checkout-form .error:not(:empty) { margin-bottom: 0.5rem; }
+.checkout-form .primary { margin-top: 0.75rem; min-height: 56px; font-size: 1.125rem; }
+.picked { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; align-items: center; }
+.picked p { color: var(--muted); }
+
+/* A timer looks like the paper tag you'd hang on a tool hook. */
+.timer { position: relative; display: grid; gap: 0.85rem; padding: 2.5rem 1.25rem 1.25rem; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; }
+.timer::before { content: ""; position: absolute; top: 0.7rem; left: calc(50% - 10px); width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; background: var(--page); }
+.timer header { display: grid; grid-template-columns: 56px 1fr; gap: 0.85rem; align-items: center; }
+.clock { font: 700 5.5rem/0.9 var(--display); font-variant-numeric: tabular-nums; text-align: center; }
+.timer progress { width: 100%; height: 10px; appearance: none; border: 0; background: var(--line); border-radius: 5px; overflow: hidden; }
+.timer progress::-webkit-progress-bar { background: var(--line); }
+.timer progress::-webkit-progress-value { background: var(--orange); }
+.timer progress::-moz-progress-bar { background: var(--orange); }
+.timer-note { text-align: center; }
+.timer-buttons { display: flex; gap: 0.75rem; }
+.timer-buttons button { flex: 1; }
+.timer--overdue { background: var(--red); border-color: var(--red); color: #fff; }
+.timer--overdue progress { display: none; }
+.timer--overdue .primary { background: #fff; border-color: #fff; color: var(--ink); }
+.timer--overdue .error { color: #fff; }
+
+/* Admin */
+.sign-in { display: grid; justify-items: start; gap: 1rem; }
+.admin-top { display: flex; justify-content: space-between; align-items: center; }
+.tabs { display: flex; gap: 0.5rem; margin: 1.25rem 0; }
+.tabs [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.report { margin-bottom: 1.5rem; padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.report h2 { margin-bottom: 0.4rem; }
+.report--flagged { border: 2px solid var(--red); }
+.report--flagged h2 { color: var(--red); }
+.report ul { margin-top: 0.75rem; }
+.report li { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.report li .photo { width: 48px; flex: none; }
+.report li input { width: 96px; flex: none; }
+.report li label { font-weight: 400; }
+.report-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.report-detail { color: var(--muted); }
+.add-admin { display: grid; gap: 0.5rem; max-width: 360px; margin-top: 1rem; }
+
+@media (max-width: 640px) {
+  main { padding-bottom: 7rem; }
+  .filters { grid-template-columns: 1fr; }
+  .items { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .report li { flex-wrap: wrap; }
+  .report li > .report-detail { order: 1; flex-basis: 100%; }
+
+  /* On a phone the links move to the bottom, in reach of a thumb, like any other app. */
+  .top nav { position: fixed; z-index: 1; inset: auto 0 0; gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--ink); }
+  .top nav a { flex: 1; padding: 0; border-bottom: 0; border-top: 4px solid transparent; }
+}
