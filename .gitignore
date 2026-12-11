@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env.local
+.firebase/
+*.log
+# Drafts for GitHub issues and PRs, not part of the project
+handoff/
