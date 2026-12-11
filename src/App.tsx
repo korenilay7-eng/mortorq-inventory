@@ -1,14 +1,16 @@
 import { useItems } from "./hooks/useItems.ts";
 import { useOnline } from "./hooks/useOnline.ts";
 import { usePage } from "./hooks/usePage.ts";
+import { CheckOutPage } from "./pages/CheckOutPage.tsx";
 import { InventoryPage } from "./pages/InventoryPage.tsx";
 
 const LINKS = [
+  ["checkout", "Check out"],
   ["inventory", "Inventory"],
 ] as const;
 
 export function App() {
-  const { page } = usePage();
+  const { page, itemId } = usePage();
   const { items, failed } = useItems();
   const online = useOnline();
 
@@ -28,6 +30,7 @@ export function App() {
       <main>
         {failed && <p className="error" role="alert">Couldn't load the inventory. Check your connection and reload.</p>}
         {!items && !failed && <p>Loading the inventory…</p>}
+        {items && page === "checkout" && <CheckOutPage items={items} startingItemId={itemId} />}
         {items && page === "inventory" && <InventoryPage items={items} />}
       </main>
     </>
