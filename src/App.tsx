@@ -30,7 +30,8 @@ export function App() {
       {!online && (
         <p className="offline" role="status">No wifi. Your timers still work, and changes will send when you're back online.</p>
       )}
-      <main>
+      {/* A new key on each page replays the page's entrance animation. */}
+      <main key={page}>
         {failed && <p className="error" role="alert">Couldn't load the inventory. Check your connection and reload.</p>}
         {!items && !failed && <p>Loading the inventory…</p>}
         {items && page === "checkout" && <CheckOutPage items={items} startingItemId={itemId} />}

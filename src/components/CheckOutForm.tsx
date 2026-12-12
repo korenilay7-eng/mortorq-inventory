@@ -67,7 +67,7 @@ export function CheckOutForm({ items, startingItemId, onCheckOut }: Props) {
       <p className="error" id="item-error">{itemError}</p>
 
       {item && (
-        <div className="picked">
+        <div className="picked" key={item.id}>
           <ItemPhoto itemId={item.id} />
           <div>
             <strong>{item.name}</strong>

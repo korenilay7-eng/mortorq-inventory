@@ -44,6 +44,15 @@ A script opened every page at each size and checked that nothing runs off the si
 
 Sign-in was also tried on the live site: the pop-up on a tablet, and on a phone that blocks pop-ups (it goes to Google's page instead). Both reached Google's sign-in page.
 
+## Motion
+
+Checked in a browser with a script:
+- Item cards come in one after another: 120 ms after opening Inventory, card 1 was almost in, card 5 had just started and card 13 hadn't started yet. All were fully in by 1.6 s.
+- Under a mouse, a card grows 3% and lifts 4px with an orange border, and buttons grow 4%.
+- On a phone, a tap doesn't leave a card stuck big.
+- With "Reduce motion" turned on, nothing animates or grows.
+- An empty name gives the error a small shake.
+
 ## Bugs we found
 
 | Bug | How it showed up | Cause | Fix |
