@@ -1,4 +1,5 @@
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut } from "firebase/auth";
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut as firebaseSignOut } from "firebase/auth";
+import type { FirebaseError } from "firebase/app";
 import { collection, deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase.ts";
 
@@ -17,8 +18,18 @@ export function watchVisitor(onChange: (visitor: Visitor) => void) {
   });
 }
 
+// Phones and tablets sometimes block the sign-in pop-up, and a home screen app can't open one.
+// Then the whole page goes to Google and comes back signed in.
+const NEEDS_REDIRECT = ["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"];
+
 export async function signIn(): Promise<void> {
-  await signInWithPopup(auth, new GoogleAuthProvider());
+  const provider = new GoogleAuthProvider();
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    if (!NEEDS_REDIRECT.includes((error as FirebaseError).code)) throw error;
+    await signInWithRedirect(auth, provider);
+  }
 }
 
 export function signOut(): Promise<void> {
