@@ -3,6 +3,7 @@ import { cleanName, LOAN_MS, noneLeft } from "../loan.ts";
 import { savedName, saveName } from "../thisPhone.ts";
 import type { Item } from "../types.ts";
 import { ItemPhoto } from "./ItemPhoto.tsx";
+import { Picker } from "./Picker.tsx";
 
 interface Props {
   items: Item[];
@@ -49,21 +50,16 @@ export function CheckOutForm({ items, startingItemId, onCheckOut }: Props) {
       <p className="error" id="name-error">{nameError}</p>
 
       <label htmlFor="item">Item</label>
-      <select
-        id="item" value={item ? itemId : ""} onChange={(e) => setItemId(e.target.value)}
-        aria-invalid={itemError !== ""} aria-describedby="item-error"
-      >
-        <option value="">Pick an item</option>
-        {categories.map((category) => (
-          <optgroup key={category} label={category}>
-            {available.filter((i) => i.category === category).map((i) => (
-              <option key={i.id} value={i.id} disabled={noneLeft(i)}>
-                {i.name}{noneLeft(i) ? " (all out)" : ""}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
+      <Picker
+        id="item" value={item ? itemId : ""} onChange={setItemId} placeholder="Pick an item"
+        invalid={itemError !== ""} describedBy="item-error"
+        options={categories.flatMap((category) =>
+          available.filter((i) => i.category === category).map((i) => ({
+            value: i.id, label: `${i.name}${noneLeft(i) ? " (all out)" : ""}`,
+            group: category, disabled: noneLeft(i), photoOf: i.id,
+          })),
+        )}
+      />
       <p className="error" id="item-error">{itemError}</p>
 
       {item && (

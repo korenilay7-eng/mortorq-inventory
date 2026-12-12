@@ -121,10 +121,41 @@ label { font-weight: 600; }
 .report-detail { color: var(--muted); }
 .add-admin { display: grid; gap: 0.5rem; max-width: 360px; margin-top: 1rem; }
 
+/* The dropdown (Picker.tsx). It looks like the other inputs, and its list floats over the page. */
+.picker { position: relative; }
+/* Animated parts of the page each get their own layer, so an open list and whatever holds it
+   are lifted above the parts that come after them, like the item cards. */
+.picker--open, main > :has(.picker--open) { position: relative; z-index: 10; }
+.picker-button {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0 2.5rem 0 0.85rem;
+  border: 1px solid #8a9199; background: var(--card); font-weight: 400; text-align: left; position: relative;
+}
+.picker-button::after {
+  content: ""; position: absolute; right: 1rem; top: calc(50% - 6px); width: 8px; height: 8px;
+  border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.picker--open .picker-button { border-color: var(--ink); }
+.picker--open .picker-button::after { transform: translateY(4px) rotate(225deg); }
+.picker-button .photo, .picker-option .photo { width: 32px; flex: none; }
+.picker-placeholder { color: var(--muted); }
+.picker-list {
+  position: absolute; z-index: 5; inset: calc(100% + 6px) 0 auto; overflow-y: auto;
+  overscroll-behavior: contain; padding: 0.35rem; background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 16px 36px rgb(22 24 27 / 0.18); transform-origin: top;
+}
+.picker--up .picker-list { inset: auto 0 calc(100% + 6px); transform-origin: bottom; }
+.picker-group { padding: 0.7rem 0.6rem 0.3rem; color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.picker-option { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.35rem 0.6rem; border-radius: 6px; cursor: pointer; }
+.picker-option--active { background: #fff1e5; }
+.picker-option[aria-selected="true"] { font-weight: 700; }
+.picker-option[aria-selected="true"]::after { content: "✓"; margin-left: auto; color: var(--orange-dark); }
+.picker-option[aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
+
 /* Motion. Things slide in one after another, and grow a little under the mouse.
    Anyone who turned on "Reduce motion" on their device gets none of it. */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.94); } }
+@keyframes unfold { from { opacity: 0; transform: scaleY(0.85); } }
 @keyframes nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -151,6 +182,13 @@ label { font-weight: 600; }
   .timer--overdue { animation: pop 0.4s var(--ease) both, nudge 0.4s 0.4s ease-in-out; }
   .error:not(:empty) { animation: nudge 0.3s ease-in-out; }
 
+  /* The dropdown list unfolds, then its options slide in one after another. */
+  .picker-list { animation: unfold 0.25s var(--ease) both; }
+  .picker-option, .picker-group { animation: rise 0.3s var(--ease) both; animation-delay: calc(40ms + var(--order, 0) * 28ms); }
+  .picker-button::after { transition: transform 0.25s var(--ease); }
+  .picker-option { transition: background-color 0.15s, transform 0.15s var(--ease); }
+  .picker-option--active:not([aria-disabled]) { transform: translateX(4px); }
+
   /* Smooth changes everywhere something reacts to you. */
   button, .item, .item .photo, .top nav a, input, select, footer a {
     transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s, border-color 0.2s, color 0.2s;
@@ -162,10 +200,10 @@ label { font-weight: 600; }
     .item { overflow: hidden; }
     .item:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 12px 24px rgb(22 24 27 / 0.14); border-color: var(--orange); }
     .item:hover .photo { transform: scale(1.06); }
-    button:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 6px 14px rgb(22 24 27 / 0.16); }
+    button:not(.picker-button):hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 6px 14px rgb(22 24 27 / 0.16); }
     button:active { transform: scale(0.97); }
     .top nav a:hover { background: rgb(255 255 255 / 0.08); }
-    input:hover, select:hover { border-color: var(--ink); }
+    input:hover, select:hover, .picker-button:hover { border-color: var(--ink); }
   }
 }
 

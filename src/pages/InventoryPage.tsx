@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { ItemPhoto } from "../components/ItemPhoto.tsx";
+import { Picker } from "../components/Picker.tsx";
 import { noneLeft } from "../loan.ts";
 import type { Item } from "../types.ts";
 
@@ -52,13 +53,13 @@ export function InventoryPage({ items }: { items: Item[] }) {
           Search
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Caliper, wire, drill" />
         </label>
-        <label>
-          Category
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">All categories</option>
-            {categories.map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
+        <div className="filter">
+          <label htmlFor="category">Category</label>
+          <Picker
+            id="category" value={category} onChange={setCategory} placeholder="All categories"
+            options={[{ value: "", label: "All categories" }, ...categories.map((name) => ({ value: name, label: name }))]}
+          />
+        </div>
       </div>
 
       {shown.length === 0 && <p>Nothing matches. Try a shorter word or another category.</p>}

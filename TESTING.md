@@ -52,6 +52,9 @@ Checked in a browser with a script:
 - On a phone, a tap doesn't leave a card stuck big.
 - With "Reduce motion" turned on, nothing animates or grows.
 - An empty name gives the error a small shake.
+- The dropdowns (Item and Category) are our own, so their options can slide in one after another: 110 ms after opening, option 1 was almost in, option 4 was a third in and option 9 hadn't started. Mouse, keyboard (arrows, Enter, Escape, typing "dr" picks Drills) and phone taps all pick the right item, and a full checkout still works.
+- On a phone the list stops above the bottom bar, and on a phone turned sideways it shrinks to fit the screen.
+- Bug found while checking: on Inventory, the item cards covered the open Category list, because each animated card gets its own layer. Fixed by lifting an open list above everything after it.
 
 ## Bugs we found
 
