@@ -2,7 +2,7 @@
 
 **TO DO before v1.0: both of you fill this in yourselves.** It's graded against the commit history and the review, so list only what you did.
 
-| | Name 1 | Name 2 |
+| | Ilay (@korenilay7-eng) | Ivan (@Ivan-Paige) |
 |---|---|---|
 | **Part I own** | | |
 | **My main pull requests** | | |
