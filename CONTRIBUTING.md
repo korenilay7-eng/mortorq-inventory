@@ -1,10 +1,11 @@
 # Who built what
 
-**TO DO before v1.0: both of you fill this in yourselves.** It's graded against the commit history and the review, so list only what you did.
+**TO DO before v1.0:** each of you fills in your own empty boxes and adds links to your pull requests.
 
 | | Ilay (@korenilay7-eng) | Ivan (@Ivan-Paige) |
 |---|---|---|
-| **Part I own** | | |
+| **What I did** | Designed the app and how it operates | Came up with the idea |
+| **Feature I built myself** | | |
 | **My main pull requests** | | |
 | **Hardest problem I solved** | | |
 
