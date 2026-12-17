@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "./firebase.ts";
 import type { Item } from "./types.ts";
 
@@ -18,11 +18,21 @@ export function setQuantity(itemId: string, quantity: number | null): Promise<vo
   return updateDoc(doc(db, "items", itemId), { quantity });
 }
 
-export type NewItem = Pick<Item, "name" | "category" | "quantity" | "notes" | "canCheckOut" | "photo">;
+/** What an admin can set. The photo is "" when there isn't one. */
+export type ItemSettings = Omit<Required<Item>, "id" | "needsCheck" | "out">;
 
 /** Admins only. The database makes up the ID, so a new item can never replace an old one. */
-export async function addItem(item: NewItem): Promise<void> {
-  await addDoc(collection(db, "items"), { ...item, needsCheck: "", out: 0 });
+export async function addItem(settings: ItemSettings): Promise<void> {
+  await addDoc(collection(db, "items"), { ...settings, needsCheck: "", out: 0 });
+}
+
+export function changeItem(itemId: string, settings: ItemSettings): Promise<void> {
+  return updateDoc(doc(db, "items", itemId), settings);
+}
+
+/** The rules refuse this while any are checked out, or those could never be returned. */
+export function removeItem(itemId: string): Promise<void> {
+  return deleteDoc(doc(db, "items", itemId));
 }
 
 /** First-time setup: copies the team spreadsheet into an empty database. Admins only. */

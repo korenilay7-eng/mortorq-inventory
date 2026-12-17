@@ -11,12 +11,15 @@ function showDrawing({ currentTarget: image }: SyntheticEvent<HTMLImageElement>)
   if (image.getAttribute("src") !== NO_PHOTO) image.src = NO_PHOTO;
 }
 
-export function ItemPhoto({ itemId }: { itemId: string }) {
-  const added = useContext(AddedPhotos)[itemId];
+export function ItemPhoto({ itemId, photo }: { itemId: string; photo?: string }) {
+  const addedPhotos = useContext(AddedPhotos);
+  // The edit form passes its own photo, to show it before it's saved.
+  const added = photo ?? addedPhotos[itemId];
+  const file = itemId ? `/items/${itemId}.webp` : NO_PHOTO;
   // Decorative: the item's name is always written next to its photo, so alt is left empty.
   return (
     <img
-      key={itemId} className="photo" src={added ?? `/items/${itemId}.webp`} onError={showDrawing}
+      key={itemId} className="photo" src={added || file} onError={showDrawing}
       alt="" width={480} height={480} loading="lazy"
     />
   );

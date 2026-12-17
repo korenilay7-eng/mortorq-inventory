@@ -16,6 +16,8 @@ function toCheckout(snapshot: DocumentSnapshot): Checkout {
     checkedOutAt: data.checkedOutAt.toDate(),
     extended: data.extended,
     returnedAt: data.returnedAt?.toDate() ?? null,
+    loanMinutes: data.loanMinutes,
+    extendMinutes: data.extendMinutes,
   };
 }
 
@@ -31,6 +33,9 @@ export function checkOut(item: Item, personName: string): { id: string; saved: P
     checkedOutAt: serverTimestamp(),
     extended: false,
     returnedAt: null,
+    // The rules check that these match the item. Items nobody has set times for don't have them.
+    ...(item.loanMinutes !== undefined && { loanMinutes: item.loanMinutes }),
+    ...(item.extendMinutes !== undefined && { extendMinutes: item.extendMinutes }),
   });
   batch.update(doc(db, "items", item.id), { out: increment(1) });
   // With no wifi, "saved" waits until we're back online, so callers shouldn't make people wait on it.

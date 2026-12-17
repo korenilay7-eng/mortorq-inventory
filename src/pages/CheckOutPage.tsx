@@ -25,7 +25,7 @@ export function CheckOutPage({ items, startingItemId }: { items: Item[]; startin
     updateIds((ids) => [id, ...ids]);
     setMessage("");
     window.scrollTo(0, 0);
-    saved.catch(() => handleFinished(id, `${item.name} couldn't be checked out. Someone may have just taken the last one.`));
+    saved.catch(() => handleFinished(id, `${item.name} couldn't be checked out. Someone may have just taken the last one. Please try again.`));
   }
 
   return (

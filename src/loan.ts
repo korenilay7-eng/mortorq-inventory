@@ -1,14 +1,22 @@
 // The rules of borrowing. Everything here is a pure function: no database, no screen, no clock
 // of its own ("now" is always passed in), so every rule can be tested instantly.
 
-import type { Checkout, Item } from "./types.ts";
+import type { Checkout, Item, LoanTimes } from "./types.ts";
 
 const MINUTE = 60_000;
-export const LOAN_MS = Number(import.meta.env.VITE_LOAN_MINUTES ?? 60) * MINUTE;
+const USUAL_MINUTES = Number(import.meta.env.VITE_LOAN_MINUTES ?? 60);
+export const MAX_MINUTES = 7 * 24 * 60;
+
+export const loanMinutes = (times: LoanTimes): number => times.loanMinutes ?? USUAL_MINUTES;
+export const extendMinutes = (times: LoanTimes): number => times.extendMinutes ?? USUAL_MINUTES;
+
+/** How long this checkout gets in total, counting its extension if it was used. */
+export function allowedMs(checkout: Checkout): number {
+  return (loanMinutes(checkout) + (checkout.extended ? extendMinutes(checkout) : 0)) * MINUTE;
+}
 
 export function dueAt(checkout: Checkout): Date {
-  const allowed = checkout.extended ? 2 * LOAN_MS : LOAN_MS;
-  return new Date(checkout.checkedOutAt.getTime() + allowed);
+  return new Date(checkout.checkedOutAt.getTime() + allowedMs(checkout));
 }
 
 /** Positive while there is time left, negative once it's late. */
@@ -17,7 +25,7 @@ export function msLeft(checkout: Checkout, now: Date): number {
 }
 
 // "Flagged" is worked out from the times, never stored. A stored flag would need a server awake
-// to set it; this one is right even if every phone was off when the hour ran out.
+// to set it; this one is right even if every phone was off when time ran out.
 export function isOverdue(checkout: Checkout, now: Date): boolean {
   return checkout.returnedAt === null && msLeft(checkout, now) < 0;
 }
@@ -27,7 +35,7 @@ export function wasReturnedLate(checkout: Checkout): boolean {
 }
 
 export function canExtend(checkout: Checkout, now: Date): boolean {
-  return checkout.returnedAt === null && !checkout.extended && !isOverdue(checkout, now);
+  return checkout.returnedAt === null && !checkout.extended && extendMinutes(checkout) > 0 && !isOverdue(checkout, now);
 }
 
 export function noneLeft(item: Item): boolean {
@@ -48,6 +56,15 @@ export function formatClock(ms: number): string {
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = String(total % 60).padStart(2, "0");
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
+}
+
+/** "1 hour", "45 min" or "1 h 30 min", for buttons and settings. */
+export function formatLength(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${minutes} min`;
+  if (rest > 0) return `${hours} h ${rest} min`;
+  return hours === 1 ? "1 hour" : `${hours} hours`;
 }
 
 /** "12 min", "2 h 5 min" or "3 days", for reports. */

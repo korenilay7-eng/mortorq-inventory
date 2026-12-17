@@ -121,9 +121,15 @@ label, .label { font-weight: 600; }
 .report-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .report-detail { color: var(--muted); }
 .add-admin { display: grid; gap: 0.5rem; max-width: 360px; margin-top: 1rem; }
-.add-item { display: grid; gap: 0.4rem; max-width: 460px; margin-top: 1rem; }
-.add-item .error:not(:empty) { margin-bottom: 0.5rem; }
-.add-item .primary { margin-top: 0.5rem; }
+.item-form { display: grid; gap: 0.4rem; max-width: 460px; margin-top: 1rem; }
+.item-form .error:not(:empty) { margin-bottom: 0.5rem; }
+.form-buttons { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+.form-buttons .primary { flex: 1; }
+.remove-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.remove-item p { flex: 1 1 100%; }
+button.danger { color: var(--red); }
+.config-top { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.config-top input { flex: 1 1 200px; width: auto; }
 .photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .photo-row .photo { width: 72px; border: 1px solid var(--line); }
 /* Looks like a button. The real file box covers it, invisible, so taps and the keyboard still work. */

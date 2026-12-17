@@ -42,11 +42,11 @@
 - **What it got wrong, and how that was caught:** Admin sign-in was broken in practice mode. Taking the admin screenshot showed it, and it was fixed.
 - **What we kept, changed or rejected, and why:** **TO DO**
 
-## 2026-12-16: adding items
+## 2026-12-16: Inventory Config
 
 - **Tool:** Claude Code (Claude Opus 5.5)
-- **What we asked for:** Let admins add items to the inventory. Its first version had no photos, so Ilay asked for a way to add one.
-- **What it did:** Wrote the Add item form on the Admin page, its tests, a photo picker that shrinks the picture, and a drawing for items that have no photo. The database rules already let only admins create items, so it added tests for that instead of changing the rules.
+- **What we asked for:** Let admins add items to the inventory. Its first version had no photos, so Ilay asked for a way to add one. Then Ilay said "Add item" was the wrong idea and asked for an Inventory Config section instead, where admins add and remove items and set the checkout and extension time for each one.
+- **What it did:** Wrote Inventory Config, its tests, a photo picker that shrinks the picture, and a drawing for items that have no photo. Changed the database rules so each checkout has to use its item's own times, and so only admins can remove items.
 - **What we kept, changed or rejected, and why:** **TO DO**
 
 <!-- Copy this for each new entry:

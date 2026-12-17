@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  canExtend, cleanName, countFlags, dueAt, formatClock, formatDuration, isOverdue, noneLeft, wasReturnedLate,
+  canExtend, cleanName, countFlags, dueAt, formatClock, formatDuration, formatLength, isOverdue, noneLeft, wasReturnedLate,
 } from "./loan.ts";
 import type { Checkout, Item } from "./types.ts";
 
@@ -27,6 +27,23 @@ describe("the 1-hour timer", () => {
 
   it("is due two hours after checkout once extended", () => {
     expect(dueAt(checkout({ extended: true }))).toEqual(at("17:00:00"));
+  });
+});
+
+describe("an item with its own times", () => {
+  const drill = { loanMinutes: 30, extendMinutes: 15 };
+
+  it("uses them instead of the hour", () => {
+    expect(dueAt(checkout(drill))).toEqual(at("15:30:00"));
+    expect(dueAt(checkout({ ...drill, extended: true }))).toEqual(at("15:45:00"));
+  });
+
+  it("can't be extended when the extension is 0", () => {
+    expect(canExtend(checkout({ extendMinutes: 0 }), at("15:10:00"))).toBe(false);
+  });
+
+  it.each([[45, "45 min"], [60, "1 hour"], [90, "1 h 30 min"], [120, "2 hours"]])("shows %i as %s", (minutes, text) => {
+    expect(formatLength(minutes)).toBe(text);
   });
 });
 

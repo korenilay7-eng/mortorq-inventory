@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { signIn, signOut, watchVisitor, type Visitor } from "../admins.ts";
-import { AddItem } from "../components/AddItem.tsx";
 import { AdminEmails } from "../components/AdminEmails.tsx";
 import { Counts } from "../components/Counts.tsx";
+import { InventoryConfig } from "../components/InventoryConfig.tsx";
 import { Reports } from "../components/Reports.tsx";
 import { loadStartingInventory } from "../items.ts";
 import type { Item } from "../types.ts";
 
-const TABS = ["Reports", "Counts", "Add item", "Admins"] as const;
+const TABS = ["Reports", "Inventory Config", "Counts", "Admins"] as const;
 
 export function AdminPage({ items }: { items: Item[] }) {
   const [visitor, setVisitor] = useState<Visitor>({ status: "loading" });
@@ -67,7 +67,7 @@ export function AdminPage({ items }: { items: Item[] }) {
       {error && <p className="error" role="alert">{error}</p>}
       {tab === "Reports" && <Reports />}
       {tab === "Counts" && <Counts items={items} />}
-      {tab === "Add item" && <AddItem items={items} />}
+      {tab === "Inventory Config" && <InventoryConfig items={items} />}
       {tab === "Admins" && <AdminEmails myEmail={visitor.email} />}
     </>
   );

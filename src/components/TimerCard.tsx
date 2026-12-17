@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { extend, giveBack, watchCheckout } from "../checkouts.ts";
 import { useNow } from "../hooks/useNow.ts";
-import { canExtend, dueAt, formatClock, isOverdue, LOAN_MS, msLeft } from "../loan.ts";
+import { allowedMs, canExtend, dueAt, extendMinutes, formatClock, formatLength, isOverdue, msLeft } from "../loan.ts";
 import type { Checkout } from "../types.ts";
 import { ItemPhoto } from "./ItemPhoto.tsx";
 
@@ -37,7 +37,7 @@ export function TimerCard({ checkoutId, onFinished }: Props) {
   const returned = checkout.returnedAt !== null;
   const overdue = isOverdue(checkout, now);
   const left = msLeft(checkout, now);
-  const total = checkout.extended ? 2 * LOAN_MS : LOAN_MS;
+  const total = allowedMs(checkout);
   const due = dueAt(checkout).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
   function save(action: (checkout: Checkout) => Promise<void>) {
@@ -66,7 +66,7 @@ export function TimerCard({ checkoutId, onFinished }: Props) {
           </p>
           <div className="timer-buttons">
             <button className="primary" onClick={() => save(giveBack)}>I returned it</button>
-            {canExtend(checkout, now) && <button onClick={() => save(extend)}>Add 1 hour</button>}
+            {canExtend(checkout, now) && <button onClick={() => save(extend)}>Add {formatLength(extendMinutes(checkout))}</button>}
           </div>
           {waitingToSend && <p className="timer-note">Saved on this phone. Waiting to send.</p>}
         </>

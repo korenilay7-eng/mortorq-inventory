@@ -51,6 +51,10 @@ We gave up alerts. See the limits below.
 
 **Most items have no count, so they have no limit.** Only 7 of the 150 items had a number on our spreadsheet. We store the rest as "not counted" instead of guessing 1, which would block the second person from taking a screwdriver. Admins can add counts.
 
+**Each item can have its own times.** Everything starts at 1 hour plus a 1-hour extension, and an admin can change both for any item. A checkout keeps a copy of the times from when it started, so changing an item never moves a timer that's already running. The rules check that the copy matches the item, or someone could give themselves a week.
+
+**Nothing that's checked out can be removed.** Returning it needs the item to still be there.
+
 **Photos admins add are saved inside the item.** Firebase's file storage needs a paid plan. So the app crops each photo to 400 × 400, which makes it around 20 KB, and saves it as text with the item. Every phone downloads all of them, so this would get slow with hundreds of added photos.
 
 **No login for students.** The team wanted to just type a name. Faster, but see the limits.
