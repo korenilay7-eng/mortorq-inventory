@@ -3,6 +3,7 @@ import { useOnline } from "./hooks/useOnline.ts";
 import { usePage } from "./hooks/usePage.ts";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { CheckOutPage } from "./pages/CheckOutPage.tsx";
+import { CreditsPage } from "./pages/CreditsPage.tsx";
 import { InventoryPage } from "./pages/InventoryPage.tsx";
 
 const LINKS = [
@@ -35,7 +36,9 @@ export function App() {
         {items && page === "checkout" && <CheckOutPage items={items} startingItemId={itemId} />}
         {items && page === "inventory" && <InventoryPage items={items} />}
         {items && page === "admin" && <AdminPage items={items} />}
+        {page === "credits" && <CreditsPage />}
       </main>
+      <footer><a href="#credits">Photo credits</a></footer>
     </>
   );
 }

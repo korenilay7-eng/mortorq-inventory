@@ -1,0 +1,65 @@
+# Design
+
+## The problem
+
+Tools and parts leave the shop shelves and nobody knows who has them. In the shop that wastes time. At a competition, with minutes between matches, hunting for the torque wrench can mean going out with a loose battery terminal.
+
+A sign-out sheet only works if people fill it in, so checking out has to be faster than not bothering: one name (remembered after the first time), one dropdown, one tap.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    Phone[Phone app] --> Rules
+    Site[Inventory website] --> Rules
+    Admin[Admin report] --> Rules
+    Rules{firestore.rules} --> DB[(Firestore database)]
+```
+
+It's one web app. Phones can install it, so we don't need an app store. There's no server of our own: the app talks straight to Firestore, Google's database, and `firestore.rules` decides what's allowed. Those rules run on Google's side, so nobody can skip them by editing the page.
+
+## Choosing where the data lives
+
+| | Firebase (picked) | Supabase (in our class lessons) | Google Sheet with a form |
+|---|---|---|---|
+| **Admin by email** | Google sign-in is built in | Google sign-in needs extra setup with Google | Share the sheet with admins |
+| **No wifi in the pit** | Built in: saves wait on the phone | We'd write our own queue, like the scouting app does | Doesn't work |
+| **Two people want the last one** | The rules refuse the second | SQL refuses the second | Both get it |
+| **Left alone over a break** | Keeps running | Free projects pause after a week | Keeps running |
+| **Cost to us** | Security rules are a new language to learn. No SQL. | We already know some of it | Nothing to learn |
+
+No wifi and pausing decided it. A pit tool that needs good signal, or that's asleep after winter break, won't get used.
+
+## Choosing a phone app
+
+| | Installable website (picked) | App store app |
+|---|---|---|
+| iPhone and Android | Same code | Extra work for each |
+| Cost | Free | Apple charges $99 a year |
+| Updates | Next time you open it | Wait for review |
+| Alerts when it's closed | No | Yes |
+
+We gave up alerts. See the limits below.
+
+## Other decisions
+
+**A flag is worked out, not saved.** We store when something was taken and whether it was extended. "Overdue" is just comparing that to the clock (`isOverdue` in `src/loan.ts`). Saving a flag would need a server awake at the right minute, and if it missed, the flag would be wrong. This can't miss.
+
+**Start times come from the server.** Otherwise changing your phone's clock would buy you more time. The rules refuse any checkout or return whose time isn't the server's own.
+
+**Only admins can list checkouts.** Names of people who are late shouldn't be public. A phone can look up its own checkout because it knows that checkout's random ID.
+
+**Most items have no count, so they have no limit.** Only 7 of the 150 items had a number on our spreadsheet. We store the rest as "not counted" instead of guessing 1, which would block the second person from taking a screwdriver. Admins can add counts.
+
+**No login for students.** The team wanted to just type a name. Faster, but see the limits.
+
+**React and TypeScript**, the same as the class scouting app, so next year's team can maintain it. React also makes names safe to show: someone who types code as their name just sees it as text.
+
+## Known limits
+
+- **You can type someone else's name.** Logins would fix it, but slow everyone down.
+- **Your phone won't buzz when time runs out.** That needs a paid Firebase plan. The timer is only visible with the app open.
+- **Returning with no wifi counts when the phone reconnects,** so it can look late when it wasn't.
+- **With no wifi, two phones can both take the last one.** The second is cancelled when it reconnects.
+- **The rules can be used to move an item's "out" count by one** without checking it out. It's a prank, not a leak: nothing private shows and an admin can correct it in the Firebase console.
+- **The photos show the kind of item,** not our exact one.
