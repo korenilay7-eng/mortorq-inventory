@@ -118,12 +118,19 @@ service cloud.firestore {
           && outCountMoves(resource.data.itemId, -1);
       }
 
+      // Only for something that's back. Nothing else on the record can change.
+      function isFlagClearing() {
+        return onlyChanges(['flagCleared'])
+          && request.resource.data.flagCleared == true
+          && resource.data.returnedAt != null;
+      }
+
       // A phone knows the random ID of its own checkout and can look that one up.
-      // Only admins can list everyone's. Nobody can delete, so a flag can't be erased.
+      // Only admins can list everyone's. Nobody can delete one, so the history always stays.
       allow get: if true;
       allow list: if isAdmin();
       allow create: if isCheckout();
-      allow update: if isExtension() || isReturn();
+      allow update: if isExtension() || isReturn() || (isAdmin() && isFlagClearing());
     }
   }
 }

@@ -47,6 +47,10 @@ We gave up alerts. See the limits below.
 
 **The "out" count only moves with a real checkout or return.** Each save that moves it also writes that checkout's ID on the item (`lastCheckout`). The rules look that checkout up: +1 needs a brand new checkout for this item, and -1 needs one of this item's checkouts to be returned in the same save. A return only needs the checkout's own ID, so things checked out before this rule can still be returned.
 
+**Clearing a flag keeps the record.** An admin can clear one person's flags, or everyone's for a new season. The checkout gets marked as cleared instead of deleted, so the history stays. Something still out can't be cleared, only returned. Ivan asked for this in review.
+
+**Loading the starting items never replaces one.** It asks the server which items exist and only adds the missing ones, so it can't reset how many are out. Ivan spotted that risk in review.
+
 **Start times come from the server.** Otherwise changing your phone's clock would buy you more time. The rules refuse any checkout or return whose time isn't the server's own.
 
 **Only admins can list checkouts.** Names of people who are late shouldn't be public. A phone can look up its own checkout because it knows that checkout's random ID.
@@ -59,6 +63,8 @@ We gave up alerts. See the limits below.
 
 **Photos admins add are saved inside the item.** Firebase's file storage needs a paid plan. So the app crops each photo to 400 × 400, which makes it around 20 KB, and saves it as text with the item. Every phone downloads all of them, so this would get slow with hundreds of added photos.
 
+**Admins can use a password instead of Google.** School computers may block personal Google accounts. Anyone can type any email when making an account, so a new one can't see anything until the link we email is opened. The database rules check that too.
+
 **No login for students.** The team wanted to just type a name. Faster, but see the limits.
 
 **React and TypeScript**, the same as the class scouting app, so next year's team can maintain it. React also makes names safe to show: someone who types code as their name just sees it as text.
@@ -69,4 +75,5 @@ We gave up alerts. See the limits below.
 - **Your phone won't buzz when time runs out.** That needs a paid Firebase plan. The timer is only visible with the app open.
 - **Returning with no wifi counts when the phone reconnects,** so it can look late when it wasn't.
 - **With no wifi, two phones can both take the last one.** The second is cancelled when it reconnects.
+- **Only open a confirmation email you asked for.** If someone else signs up with an admin's email and the admin opens the link, that person gets in.
 - **The photos show the kind of item,** not our exact one.

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { signIn, signOut, watchVisitor, type Visitor } from "../admins.ts";
+import { signOut, watchVisitor, type Visitor } from "../admins.ts";
 import { AdminEmails } from "../components/AdminEmails.tsx";
+import { CheckEmail } from "../components/CheckEmail.tsx";
 import { Counts } from "../components/Counts.tsx";
 import { InventoryConfig } from "../components/InventoryConfig.tsx";
 import { Reports } from "../components/Reports.tsx";
+import { SignIn } from "../components/SignIn.tsx";
 import { loadStartingInventory } from "../items.ts";
 import type { Item } from "../types.ts";
 
@@ -18,18 +20,8 @@ export function AdminPage({ items }: { items: Item[] }) {
 
   if (visitor.status === "loading") return <p>Loading…</p>;
 
-  if (visitor.status === "signed-out") {
-    return (
-      <div className="sign-in">
-        <h1>Admin reports</h1>
-        <p>Sign in to see who hasn't returned what.</p>
-        <button className="primary" onClick={() => signIn().catch(() => setError("Sign-in didn't finish. Try again."))}>
-          Sign in with Google
-        </button>
-        {error && <p className="error" role="alert">{error}</p>}
-      </div>
-    );
-  }
+  if (visitor.status === "signed-out") return <SignIn />;
+  if (visitor.status === "unverified") return <CheckEmail email={visitor.email} />;
 
   if (visitor.status === "not-admin") {
     return (

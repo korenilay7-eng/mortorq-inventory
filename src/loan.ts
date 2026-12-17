@@ -77,6 +77,18 @@ export function formatDuration(ms: number): string {
   return `${Math.floor(hours / 24)} days`;
 }
 
+/** Late returns that still count. Something still out can't be cleared, only returned. */
+export function hasLateFlag(checkout: Checkout): boolean {
+  return wasReturnedLate(checkout) && !checkout.flagCleared;
+}
+
+/** "Sam Lee" and "sam  lee" are the same person. */
+export function samePerson(a: string, b: string): boolean {
+  return personKey(a) === personKey(b);
+}
+
+const personKey = (name: string) => name.toLowerCase().replace(/\s+/g, " ");
+
 export interface PersonFlags {
   personName: string;
   flags: number;
@@ -86,7 +98,7 @@ export interface PersonFlags {
 export function countFlags(flagged: Checkout[]): PersonFlags[] {
   const people = new Map<string, PersonFlags>();
   for (const { personName } of flagged) {
-    const key = personName.toLowerCase().replace(/\s+/g, " ");
+    const key = personKey(personName);
     const person = people.get(key) ?? { personName, flags: 0 };
     person.flags += 1;
     people.set(key, person);
