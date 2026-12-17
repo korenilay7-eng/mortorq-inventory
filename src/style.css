@@ -28,14 +28,15 @@ h3 { font: 600 1.2rem/1.15 var(--display); }
 
 main { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem 2rem; }
 footer { padding: 0 1.25rem 1.5rem; text-align: center; }
-footer a { color: var(--muted); }
+footer a { display: inline-block; padding: 0.75rem 0.5rem; color: var(--muted); }
 
 /* Tap targets are at least 44px. Text under 1rem in an input would make iPhones zoom in. */
 input, select, button { min-height: 48px; font: inherit; color: inherit; border-radius: 6px; }
 input, select { width: 100%; padding: 0 0.85rem; border: 1px solid #8a9199; background: var(--card); }
 button { padding: 0 1.1rem; border: 1px solid currentColor; background: transparent; font-weight: 600; cursor: pointer; }
 button.primary { background: var(--orange); border-color: var(--orange); }
-button:hover { filter: brightness(0.94); }
+/* Only a real mouse shades a button. On a touch screen the shade would stay after the tap. */
+@media (hover: hover) { button:hover { filter: brightness(0.94); } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 label { font-weight: 600; }
 [aria-invalid="true"] { border: 2px solid var(--red); }

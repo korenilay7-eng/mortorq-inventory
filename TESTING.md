@@ -29,6 +29,21 @@ Run `npm run demo`. Timers last 1 minute.
 
 **No wifi** needs the online version, because the saved copy is off in the demo. Open the site, check something out, turn on airplane mode, close the app and open it again. The timer should still be running. Press I returned it, turn airplane mode off, and it should say it's returned.
 
+## Phones, tablets and computers
+
+A script opened every page at each size and checked that nothing runs off the side and that buttons are big enough to tap (44px).
+
+| Device | Size | Result |
+|---|---|---|
+| Phone | 375 × 812 | Pass. Links move to the bottom of the screen. |
+| Phone on its side | 812 × 375 | Pass |
+| Tablet | 768 × 1024 | Pass |
+| Tablet on its side | 1180 × 820 | Pass |
+| Small laptop | 1280 × 720 | Pass |
+| Computer | 1440 × 900 | Pass |
+
+Sign-in was also tried on the live site: the pop-up on a tablet, and on a phone that blocks pop-ups (it goes to Google's page instead). Both reached Google's sign-in page.
+
 ## Bugs we found
 
 | Bug | How it showed up | Cause | Fix |
