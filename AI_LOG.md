@@ -64,6 +64,19 @@
 - **What it did:** Added clearing flags for one person or a whole new season, made loading items skip any that already exist, and recolored the box drawing.
 - **What we kept, changed or rejected, and why:** Ilay looked at four designs for a missing photo, turned down the category icon Claude recommended, and chose the box on a reddish background. Ilay: "Ivan asked what shows when an image doesn't load. I decided to rework it to have a nice reddish background with a cube icon, to fit our website's style."
 
+## 2026-12-17: fixing the "out" count
+
+- **Tool:** Claude Code
+- **What I asked for:** While reviewing #8, I found that anyone could change an item's "out" count by one without checking it out or returning it. I asked Claude to fix it by saving the checkout's ID on the item in the same save and having the rules look that checkout up. I asked that things checked out before the update still be returnable, that admins can still edit items and press Mark returned, and for tests that try to cheat.
+- **What it did:** Changed `firestore.rules` so "out" only goes up with a brand new checkout for that item, and only goes down when one of that item's checkouts is returned in the same save. Changed `src/checkouts.ts` to save the checkout's ID on the item (`lastCheckout`). Added 12 database rule tests, and updated DESIGN.md and TESTING.md. Merged in #18, which touched the same files, and kept both sides of each conflict.
+- **What it got wrong, and how that was caught:**
+  - Adding `lastCheckout` would have made the admin item form ask for it too. It was caught by checking every place that uses the item type, and fixed so admins never set it.
+  - One new test ("can't change anything else at the same time") passes even with the old rules, so it doesn't prove the fix. This was found by running the new tests against the old rules. The six cheating tests failed there, which shows they catch the bug.
+  - It couldn't push at first, because the Claude GitHub App wasn't approved on our repo. It pushed and opened #19 once Ilay approved it.
+  - Phones with the old version of the site still open will have checkouts and returns refused until they reopen the app with wifi.
+  - Admin sign-in couldn't be tested in a browser from Claude's session, so pressing Mark returned was only checked by a database rule test.
+- **What I kept, changed or rejected, and why:** **TO DO**
+
 <!-- Copy this for each new entry:
 
 ## DATE: what it was for
