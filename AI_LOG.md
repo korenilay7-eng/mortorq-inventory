@@ -47,7 +47,7 @@
 - **Tool:** Claude Code (Claude Opus 5.5)
 - **What we asked for:** Let admins add items to the inventory. Its first version had no photos, so Ilay asked for a way to add one. Then Ilay said "Add item" was the wrong idea and asked for an Inventory Config section instead, where admins add and remove items and set the checkout and extension time for each one.
 - **What it did:** Wrote Inventory Config, its tests, a photo picker that shrinks the picture, and a drawing for items that have no photo. Changed the database rules so each checkout has to use its item's own times, and so only admins can remove items.
-- **What we kept, changed or rejected, and why:** **TO DO**
+- **What we kept, changed or rejected, and why:** Ilay changed the admin page a lot, because admins should get a reasonable amount of customization. That meant rejecting the add-only version and asking for Inventory Config instead.
 
 ## 2026-12-16: signing in with an email
 
