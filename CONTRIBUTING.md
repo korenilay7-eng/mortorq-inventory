@@ -5,7 +5,7 @@
 | | Ilay (@korenilay7-eng) | Ivan (@Ivan-Paige) |
 |---|---|---|
 | **What I did** | Designed the app and how it operates | Came up with the idea |
-| **Feature I built myself** | | |
+| **Feature I built myself** | Admin Item Config (built with Claude Code) | |
 | **My main pull requests** | | |
 | **Hardest problem I solved** | The live site opened with an empty database, so there was nothing to check out. I noticed it and we loaded all 150 items. It was hard because it meant working with Firebase, which was pretty confusing at first. | |
 
