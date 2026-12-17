@@ -58,14 +58,14 @@ function checkOut(db: Firestore, id: string, changes = {}) {
   const checkout = { ...newCheckout(), ...changes };
   const batch = writeBatch(db);
   batch.set(doc(db, "checkouts", id), checkout);
-  batch.update(doc(db, "items", checkout.itemId), { out: increment(1) });
+  batch.update(doc(db, "items", checkout.itemId), { out: increment(1), lastCheckout: id });
   return batch.commit();
 }
 
 function giveBack(db: Firestore, id: string) {
   const batch = writeBatch(db);
   batch.update(doc(db, "checkouts", id), { returnedAt: serverTimestamp() });
-  batch.update(doc(db, "items/ladders"), { out: increment(-1) });
+  batch.update(doc(db, "items/ladders"), { out: increment(-1), lastCheckout: id });
   return batch.commit();
 }
 
@@ -175,7 +175,7 @@ describe("returning", () => {
     const db = visitor();
     const batch = writeBatch(db);
     batch.update(doc(db, "checkouts/old"), { returnedAt: Timestamp.fromMillis(Date.now() - 2.5 * HOUR) });
-    batch.update(doc(db, "items/ladders"), { out: increment(-1) });
+    batch.update(doc(db, "items/ladders"), { out: increment(-1), lastCheckout: "old" });
     await assertFails(batch.commit());
   });
 });
@@ -190,6 +190,113 @@ describe("dodging a flag", () => {
     await startedHoursAgo(3);
     await assertFails(deleteDoc(doc(visitor(), "checkouts/old")));
     await assertFails(deleteDoc(doc(admin(), "checkouts/old")));
+  });
+});
+
+describe("the out count", () => {
+  beforeEach(() => setUp((db) => setDoc(doc(db, "items/drills"), { ...item, name: "Drills", quantity: null })));
+
+  /** Changes only the count, the way someone cheating would. */
+  const moveCount = (itemId: string, by: number, lastCheckout?: string) =>
+    updateDoc(doc(visitor(), "items", itemId), { out: increment(by), ...(lastCheckout && { lastCheckout }) });
+
+  const outOf = async (itemId: string) => (await getDoc(doc(visitor(), "items", itemId))).data()?.out;
+
+  it("can't go up without a checkout", async () => {
+    await assertFails(moveCount("ladders", 1));
+    await assertFails(moveCount("ladders", 1, "made-up"));
+  });
+
+  it("can't go down without a return", async () => {
+    await startedHoursAgo(0.5);
+    await assertFails(moveCount("ladders", -1));
+    await assertFails(moveCount("ladders", -1, "old"));
+    expect(await outOf("ladders")).toBe(1);
+  });
+
+  it("can't reuse an old checkout to go up", async () => {
+    await checkOut(visitor(), "a");
+    await giveBack(visitor(), "a");
+    await assertFails(moveCount("ladders", 1, "a"));
+  });
+
+  it("can't reuse an already returned checkout to go down", async () => {
+    await checkOut(visitor(), "a");
+    await giveBack(visitor(), "a");
+    await checkOut(visitor(), "b");
+    await assertFails(moveCount("ladders", -1, "a"));
+    expect(await outOf("ladders")).toBe(1);
+  });
+
+  it("can't use another item's checkout to go up", async () => {
+    await checkOut(visitor(), "a");
+    await assertFails(moveCount("drills", 1, "a"));
+    // Not even by sneaking it into the same save as a real checkout.
+    const db = visitor();
+    const batch = writeBatch(db);
+    batch.set(doc(db, "checkouts/b"), { ...newCheckout(), itemId: "drills", itemName: "Drills" });
+    batch.update(doc(db, "items/drills"), { out: increment(1), lastCheckout: "b" });
+    batch.update(doc(db, "items/ladders"), { out: increment(1), lastCheckout: "b" });
+    await assertFails(batch.commit());
+  });
+
+  it("can't use another item's return to go down", async () => {
+    await checkOut(visitor(), "a", { itemId: "drills", itemName: "Drills" });
+    await startedHoursAgo(0.5);
+    const db = visitor();
+    const batch = writeBatch(db);
+    batch.update(doc(db, "checkouts/old"), { returnedAt: serverTimestamp() });
+    batch.update(doc(db, "items/ladders"), { out: increment(-1), lastCheckout: "old" });
+    batch.update(doc(db, "items/drills"), { out: increment(-1), lastCheckout: "old" });
+    await assertFails(batch.commit());
+    expect(await outOf("drills")).toBe(1);
+  });
+
+  it("can't change anything else at the same time", async () => {
+    const db = visitor();
+    const batch = writeBatch(db);
+    batch.set(doc(db, "checkouts/a"), newCheckout());
+    batch.update(doc(db, "items/ladders"), { out: increment(1), lastCheckout: "a", quantity: 99 });
+    await assertFails(batch.commit());
+  });
+
+  it("still goes up and down with a normal checkout and return", async () => {
+    await assertSucceeds(checkOut(visitor(), "a"));
+    expect(await outOf("ladders")).toBe(1);
+    await assertSucceeds(giveBack(visitor(), "a"));
+    expect(await outOf("ladders")).toBe(0);
+  });
+
+  it("still lets a checkout from before this update be returned", async () => {
+    // startedHoursAgo saves the item with no lastCheckout, like every item before this update.
+    await startedHoursAgo(3);
+    expect((await getDoc(doc(visitor(), "items/ladders"))).data()?.lastCheckout).toBeUndefined();
+    await assertSucceeds(giveBack(visitor(), "old"));
+    expect(await outOf("ladders")).toBe(0);
+  });
+
+  it("still lets an admin press Mark returned", async () => {
+    await startedHoursAgo(3);
+    await assertSucceeds(giveBack(admin(), "old"));
+  });
+
+  it("still lets an admin edit an item, or fix the count by hand", async () => {
+    await assertSucceeds(updateDoc(doc(admin(), "items/ladders"), { name: "Step ladders", loanMinutes: 30 }));
+    await assertSucceeds(updateDoc(doc(admin(), "items/ladders"), { out: 0 }));
+  });
+
+  it("refuses the old version of the site, which doesn't send lastCheckout", async () => {
+    const db = visitor();
+    const oldCheckOut = writeBatch(db);
+    oldCheckOut.set(doc(db, "checkouts/a"), newCheckout());
+    oldCheckOut.update(doc(db, "items/ladders"), { out: increment(1) });
+    await assertFails(oldCheckOut.commit());
+
+    await startedHoursAgo(0.5);
+    const oldGiveBack = writeBatch(db);
+    oldGiveBack.update(doc(db, "checkouts/old"), { returnedAt: serverTimestamp() });
+    oldGiveBack.update(doc(db, "items/ladders"), { out: increment(-1) });
+    await assertFails(oldGiveBack.commit());
   });
 });
 

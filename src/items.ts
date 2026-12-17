@@ -19,7 +19,7 @@ export function setQuantity(itemId: string, quantity: number | null): Promise<vo
 }
 
 /** What an admin can set. The photo is "" when there isn't one. */
-export type ItemSettings = Omit<Required<Item>, "id" | "needsCheck" | "out">;
+export type ItemSettings = Omit<Required<Item>, "id" | "needsCheck" | "out" | "lastCheckout">;
 
 /** Admins only. The database makes up the ID, so a new item can never replace an old one. */
 export async function addItem(settings: ItemSettings): Promise<void> {

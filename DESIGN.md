@@ -45,6 +45,8 @@ We gave up alerts. See the limits below.
 
 **A flag is worked out, not saved.** We store when something was taken and whether it was extended. "Overdue" is just comparing that to the clock (`isOverdue` in `src/loan.ts`). Saving a flag would need a server awake at the right minute, and if it missed, the flag would be wrong. This can't miss.
 
+**The "out" count only moves with a real checkout or return.** Each save that moves it also writes that checkout's ID on the item (`lastCheckout`). The rules look that checkout up: +1 needs a brand new checkout for this item, and -1 needs one of this item's checkouts to be returned in the same save. A return only needs the checkout's own ID, so things checked out before this rule can still be returned.
+
 **Clearing a flag keeps the record.** An admin can clear one person's flags, or everyone's for a new season. The checkout gets marked as cleared instead of deleted, so the history stays. Something still out can't be cleared, only returned. Ivan asked for this in review.
 
 **Loading the starting items never replaces one.** It asks the server which items exist and only adds the missing ones, so it can't reset how many are out. Ivan spotted that risk in review.
@@ -73,6 +75,5 @@ We gave up alerts. See the limits below.
 - **Your phone won't buzz when time runs out.** That needs a paid Firebase plan. The timer is only visible with the app open.
 - **Returning with no wifi counts when the phone reconnects,** so it can look late when it wasn't.
 - **With no wifi, two phones can both take the last one.** The second is cancelled when it reconnects.
-- **The rules can be used to move an item's "out" count by one** without checking it out. It's a prank, not a leak: nothing private shows and an admin can correct it in the Firebase console.
 - **Only open a confirmation email you asked for.** If someone else signs up with an admin's email and the admin opens the link, that person gets in.
 - **The photos show the kind of item,** not our exact one.

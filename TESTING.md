@@ -5,7 +5,7 @@
 ```bash
 npm install
 npm test              # 82 tests: timer rules, screens, item data
-npm run test:rules    # 39 tests: tries to break the database rules (needs Java 21+)
+npm run test:rules    # 51 tests: tries to break the database rules (needs Java 21+)
 ```
 
 Both run on every pull request too (`.github/workflows/ci.yml`).
@@ -15,7 +15,7 @@ Both run on every pull request too (`.github/workflows/ci.yml`).
 | Borrowing rules | `src/loan.test.ts` | Not late at exactly 1 hour, late 1 second after. Can't extend twice. Items with their own times. |
 | Screens | `src/components/*.test.tsx` | Says what's missing. Won't offer an item that's all out. Won't add an item we already have. Asks before removing one. |
 | Item data | `tests/data.test.ts` | All 150 items are there, each with a photo. |
-| Database rules | `tests/firestore.rules.test.ts` | Two people tap at the same moment for the last one. Faking a start time. A student opening the admin report. Making up a longer checkout time. |
+| Database rules | `tests/firestore.rules.test.ts` | Two people tap at the same moment for the last one. Faking a start time. A student opening the admin report. Making up a longer checkout time. Moving the "out" count without a checkout or return. |
 
 ## Check it by hand
 

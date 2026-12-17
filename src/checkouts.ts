@@ -38,7 +38,8 @@ export function checkOut(item: Item, personName: string): { id: string; saved: P
     ...(item.loanMinutes !== undefined && { loanMinutes: item.loanMinutes }),
     ...(item.extendMinutes !== undefined && { extendMinutes: item.extendMinutes }),
   });
-  batch.update(doc(db, "items", item.id), { out: increment(1) });
+  // lastCheckout tells the rules which checkout this +1 belongs to, so they can look it up.
+  batch.update(doc(db, "items", item.id), { out: increment(1), lastCheckout: checkout.id });
   // With no wifi, "saved" waits until we're back online, so callers shouldn't make people wait on it.
   return { id: checkout.id, saved: batch.commit() };
 }
@@ -50,7 +51,8 @@ export function extend(checkout: Checkout): Promise<void> {
 export function giveBack(checkout: Checkout): Promise<void> {
   const batch = writeBatch(db);
   batch.update(doc(db, "checkouts", checkout.id), { returnedAt: serverTimestamp() });
-  batch.update(doc(db, "items", checkout.itemId), { out: increment(-1) });
+  // The same goes for -1: the rules check this checkout is being returned in this same save.
+  batch.update(doc(db, "items", checkout.itemId), { out: increment(-1), lastCheckout: checkout.id });
   return batch.commit();
 }
 

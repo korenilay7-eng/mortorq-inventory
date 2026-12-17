@@ -17,6 +17,8 @@ export interface Item extends LoanTimes {
   canCheckOut: boolean;
   /** How many are checked out right now. */
   out: number;
+  /** The checkout that last moved "out". The rules use it to check every +1 or -1 is real. */
+  lastCheckout?: string;
   /** A photo an admin added, stored as text. The first 150 items use files in public/items instead. */
   photo?: string;
 }
