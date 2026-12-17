@@ -45,6 +45,8 @@ We gave up alerts. See the limits below.
 
 **A flag is worked out, not saved.** We store when something was taken and whether it was extended. "Overdue" is just comparing that to the clock (`isOverdue` in `src/loan.ts`). Saving a flag would need a server awake at the right minute, and if it missed, the flag would be wrong. This can't miss.
 
+**The "out" count only moves with a real checkout or return.** Each save that moves it also writes that checkout's ID on the item (`lastCheckout`). The rules look that checkout up: +1 needs a brand new checkout for this item, and -1 needs one of this item's checkouts to be returned in the same save. A return only needs the checkout's own ID, so things checked out before this rule can still be returned.
+
 **Start times come from the server.** Otherwise changing your phone's clock would buy you more time. The rules refuse any checkout or return whose time isn't the server's own.
 
 **Only admins can list checkouts.** Names of people who are late shouldn't be public. A phone can look up its own checkout because it knows that checkout's random ID.
@@ -67,5 +69,4 @@ We gave up alerts. See the limits below.
 - **Your phone won't buzz when time runs out.** That needs a paid Firebase plan. The timer is only visible with the app open.
 - **Returning with no wifi counts when the phone reconnects,** so it can look late when it wasn't.
 - **With no wifi, two phones can both take the last one.** The second is cancelled when it reconnects.
-- **The rules can be used to move an item's "out" count by one** without checking it out. It's a prank, not a leak: nothing private shows and an admin can correct it in the Firebase console.
 - **The photos show the kind of item,** not our exact one.
