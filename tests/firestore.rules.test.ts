@@ -1,0 +1,189 @@
+// Tries to break the database rules. Run with: npm run test:rules
+
+import { readFileSync } from "node:fs";
+import {
+  assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  collection, deleteDoc, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc,
+  writeBatch, type Firestore,
+} from "firebase/firestore";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+const HOUR = 3_600_000;
+let env: RulesTestEnvironment;
+
+beforeAll(async () => {
+  setLogLevel("silent"); // refused writes are expected here, so don't print them
+  env = await initializeTestEnvironment({
+    projectId: "demo-mortorq",
+    firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 },
+  });
+});
+afterAll(() => env.cleanup());
+
+const item = { name: "Ladders", category: "Pit", notes: "", needsCheck: "", quantity: 1, canCheckOut: true, out: 0 };
+
+async function setUp(write: (db: Firestore) => Promise<unknown>) {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await write(context.firestore() as unknown as Firestore);
+  });
+}
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await setUp(async (db) => {
+    await setDoc(doc(db, "items/ladders"), item);
+    await setDoc(doc(db, "items/mural"), { ...item, name: "Memorial mural", canCheckOut: false });
+    await setDoc(doc(db, "admins/lead@example.com"), {});
+  });
+});
+
+const visitor = () => env.unauthenticatedContext().firestore() as unknown as Firestore;
+const signedIn = (email: string, verified = true) =>
+  env.authenticatedContext("user", { email, email_verified: verified }).firestore() as unknown as Firestore;
+const admin = () => signedIn("lead@example.com");
+
+const newCheckout = () => ({
+  itemId: "ladders", itemName: "Ladders", personName: "Sam Lee",
+  checkedOutAt: serverTimestamp() as unknown, extended: false, returnedAt: null as unknown,
+});
+
+function checkOut(db: Firestore, id: string, changes = {}) {
+  const checkout = { ...newCheckout(), ...changes };
+  const batch = writeBatch(db);
+  batch.set(doc(db, "checkouts", id), checkout);
+  batch.update(doc(db, "items", checkout.itemId), { out: increment(1) });
+  return batch.commit();
+}
+
+function giveBack(db: Firestore, id: string) {
+  const batch = writeBatch(db);
+  batch.update(doc(db, "checkouts", id), { returnedAt: serverTimestamp() });
+  batch.update(doc(db, "items/ladders"), { out: increment(-1) });
+  return batch.commit();
+}
+
+/** A checkout that started some hours ago, put straight into the database. */
+const startedHoursAgo = (hours: number) =>
+  setUp(async (db) => {
+    const checkedOutAt = Timestamp.fromMillis(Date.now() - hours * HOUR);
+    await setDoc(doc(db, "checkouts/old"), { ...newCheckout(), checkedOutAt });
+    await updateDoc(doc(db, "items/ladders"), { out: 1 });
+  });
+
+describe("checking out", () => {
+  it("works without signing in", async () => {
+    await assertSucceeds(checkOut(visitor(), "a"));
+  });
+
+  it("refuses a second person when the last one is gone", async () => {
+    await checkOut(visitor(), "a");
+    await assertFails(checkOut(visitor(), "b"));
+  });
+
+  it("lets only one person win when two tap at the same moment", async () => {
+    const results = await Promise.allSettled([checkOut(visitor(), "a"), checkOut(visitor(), "b")]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect((await getDoc(doc(visitor(), "items/ladders"))).data()?.out).toBe(1);
+  });
+
+  it("refuses a checkout that skips the item count", async () => {
+    await assertFails(setDoc(doc(visitor(), "checkouts/a"), newCheckout()));
+  });
+
+  it.each([
+    ["a faked start time", { checkedOutAt: Timestamp.fromMillis(Date.now() + HOUR) }],
+    ["no name", { personName: "" }],
+    ["a name that isn't text", { personName: 42 }],
+    ["a free extension", { extended: true }],
+    ["the wrong item name", { itemName: "Something else" }],
+    ["an extra field", { isAdmin: true }],
+    ["an item that stays put", { itemId: "mural", itemName: "Memorial mural" }],
+  ])("refuses %s", async (_what, changes) => {
+    await assertFails(checkOut(visitor(), "a", changes));
+  });
+});
+
+describe("extending", () => {
+  it("works once in the first hour, then never again", async () => {
+    await startedHoursAgo(0.5);
+    await assertSucceeds(updateDoc(doc(visitor(), "checkouts/old"), { extended: true }));
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { extended: false }));
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { extended: true, checkedOutAt: serverTimestamp() }));
+  });
+
+  it("is refused after the hour is up", async () => {
+    await startedHoursAgo(1.1);
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { extended: true }));
+  });
+});
+
+describe("returning", () => {
+  it("works, even late, and frees the item", async () => {
+    await startedHoursAgo(3);
+    await assertSucceeds(giveBack(visitor(), "old"));
+    await assertSucceeds(checkOut(visitor(), "next"));
+  });
+
+  it("can't be done twice", async () => {
+    await startedHoursAgo(0.5);
+    await giveBack(visitor(), "old");
+    await assertFails(giveBack(visitor(), "old"));
+  });
+
+  it("can't be backdated to dodge a flag", async () => {
+    await startedHoursAgo(3);
+    const db = visitor();
+    const batch = writeBatch(db);
+    batch.update(doc(db, "checkouts/old"), { returnedAt: Timestamp.fromMillis(Date.now() - 2.5 * HOUR) });
+    batch.update(doc(db, "items/ladders"), { out: increment(-1) });
+    await assertFails(batch.commit());
+  });
+});
+
+describe("dodging a flag", () => {
+  it("can't change the name on a checkout", async () => {
+    await startedHoursAgo(3);
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { personName: "Someone Else" }));
+  });
+
+  it("can't delete a checkout, even as an admin", async () => {
+    await startedHoursAgo(3);
+    await assertFails(deleteDoc(doc(visitor(), "checkouts/old")));
+    await assertFails(deleteDoc(doc(admin(), "checkouts/old")));
+  });
+});
+
+describe("the admin report", () => {
+  it("opens for an email on the admin list", async () => {
+    await assertSucceeds(getDocs(collection(admin(), "checkouts")));
+    await assertSucceeds(getDocs(collection(signedIn("Lead@Example.com"), "checkouts")));
+  });
+
+  it("is refused for everyone else", async () => {
+    await assertFails(getDocs(collection(visitor(), "checkouts")));
+    await assertFails(getDocs(collection(signedIn("student@example.com"), "checkouts")));
+    await assertFails(getDocs(collection(signedIn("lead@example.com", false), "checkouts")));
+  });
+
+  it("lets a phone look up its own checkout", async () => {
+    await startedHoursAgo(0.5);
+    await assertSucceeds(getDoc(doc(visitor(), "checkouts/old")));
+  });
+});
+
+describe("admin powers", () => {
+  it("lets only admins add admins", async () => {
+    await assertSucceeds(setDoc(doc(admin(), "admins/new@example.com"), {}));
+    const student = signedIn("student@example.com");
+    await assertFails(setDoc(doc(student, "admins/student@example.com"), {}));
+    await assertFails(getDocs(collection(student, "admins")));
+  });
+
+  it("lets only admins change how many we own", async () => {
+    await assertSucceeds(updateDoc(doc(admin(), "items/ladders"), { quantity: 5 }));
+    await assertFails(updateDoc(doc(visitor(), "items/ladders"), { quantity: 5 }));
+    await assertFails(updateDoc(doc(admin(), "items/ladders"), { quantity: -1 }));
+  });
+});
