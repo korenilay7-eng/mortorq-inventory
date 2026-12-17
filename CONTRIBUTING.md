@@ -5,7 +5,7 @@
 | | Ilay (@korenilay7-eng) | Ivan (@Ivan-Paige) |
 |---|---|---|
 | **What I did** | Designed the app and how it operates | Came up with the idea |
-| **Feature I built myself** | | |
+| **Feature I built myself** | Admin panel configuration | |
 | **My main pull requests** | | |
 | **Hardest problem I solved** | | |
 
