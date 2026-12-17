@@ -44,7 +44,7 @@ A script opened every page at each size and checked that nothing runs off the si
 | Small laptop | 1280 × 720 | Pass |
 | Computer | 1440 × 900 | Pass |
 
-Sign-in was also tried on the live site: the pop-up on a tablet, and on a phone that blocks pop-ups (it goes to Google's page instead). Both reached Google's sign-in page.
+Sign-in was also tried on the live site: the pop-up on a tablet, and on a phone that blocks pop-ups (it goes to Google's page instead). Both reached Google's sign-in page. Later, Ilay finished signing in on the live site in a computer browser with pop-ups blocked, and came back to the Admin page with the report open.
 
 ## Motion
 
