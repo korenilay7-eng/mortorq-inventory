@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
+import { addDoc, collection, doc, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "./firebase.ts";
 import type { Item } from "./types.ts";
 
@@ -16,6 +16,13 @@ export function watchItems(onItems: (items: Item[]) => void, onError: () => void
 
 export function setQuantity(itemId: string, quantity: number | null): Promise<void> {
   return updateDoc(doc(db, "items", itemId), { quantity });
+}
+
+export type NewItem = Pick<Item, "name" | "category" | "quantity" | "notes" | "canCheckOut">;
+
+/** Admins only. The database makes up the ID, so a new item can never replace an old one. */
+export async function addItem(item: NewItem): Promise<void> {
+  await addDoc(collection(db, "items"), { ...item, needsCheck: "", out: 0 });
 }
 
 /** First-time setup: copies the team spreadsheet into an empty database. Admins only. */

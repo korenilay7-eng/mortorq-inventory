@@ -7,7 +7,7 @@ An inventory system that tracks everything in the Team 1515 shop and who has it 
 
 - **On a phone:** type your name, pick an item from the dropdown and get a 1-hour timer. You can add one more hour, once. If it isn't back in time, your name is flagged.
 - **On the website:** browse all 150 items with photos and see what's checked out.
-- **For admins:** sign in with Google to see who hasn't returned what.
+- **For admins:** sign in with Google to see who hasn't returned what, add new items and fix counts.
 - **On any device:** it's one website. On a phone or tablet, add it to the home screen and it opens like an app, even with no wifi.
 
 Demo video: *add the link here*

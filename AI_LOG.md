@@ -42,6 +42,13 @@
 - **What it got wrong, and how that was caught:** Admin sign-in was broken in practice mode. Taking the admin screenshot showed it, and it was fixed.
 - **What we kept, changed or rejected, and why:** **TO DO**
 
+## 2026-12-16: adding items
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Let admins add items to the inventory.
+- **What it did:** Wrote the Add item form on the Admin page, its tests, and a drawing for items that have no photo. The database rules already let only admins create items, so it added tests for that instead of changing the rules.
+- **What we kept, changed or rejected, and why:** **TO DO**
+
 <!-- Copy this for each new entry:
 
 ## DATE: what it was for

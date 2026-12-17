@@ -174,6 +174,18 @@ describe("the admin report", () => {
 });
 
 describe("admin powers", () => {
+  it("lets only admins add items", async () => {
+    await assertSucceeds(setDoc(doc(admin(), "items/new"), item));
+    await assertFails(setDoc(doc(visitor(), "items/new2"), item));
+    await assertFails(setDoc(doc(signedIn("student@example.com"), "items/new2"), item));
+    await assertFails(setDoc(doc(admin(), "items/new2"), { ...item, quantity: -1 }));
+  });
+
+  it("lets anyone check out an item an admin added", async () => {
+    await setDoc(doc(admin(), "items/new"), { ...item, name: "Heat gun" });
+    await assertSucceeds(checkOut(visitor(), "a", { itemId: "new", itemName: "Heat gun" }));
+  });
+
   it("lets only admins add admins", async () => {
     await assertSucceeds(setDoc(doc(admin(), "admins/new@example.com"), {}));
     const student = signedIn("student@example.com");
