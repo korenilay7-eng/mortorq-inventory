@@ -1,3 +1,35 @@
+import { useItems } from "./hooks/useItems.ts";
+import { useOnline } from "./hooks/useOnline.ts";
+import { usePage } from "./hooks/usePage.ts";
+import { InventoryPage } from "./pages/InventoryPage.tsx";
+
+const LINKS = [
+  ["inventory", "Inventory"],
+] as const;
+
 export function App() {
-  return <h1>MorTorq Inventory</h1>;
+  const { page } = usePage();
+  const { items, failed } = useItems();
+  const online = useOnline();
+
+  return (
+    <>
+      <header className="top">
+        <a className="wordmark" href="#inventory">MorTorq <span>1515</span></a>
+        <nav aria-label="Main">
+          {LINKS.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={page === id ? "page" : undefined}>{label}</a>
+          ))}
+        </nav>
+      </header>
+      {!online && (
+        <p className="offline" role="status">No wifi. Your timers still work, and changes will send when you're back online.</p>
+      )}
+      <main>
+        {failed && <p className="error" role="alert">Couldn't load the inventory. Check your connection and reload.</p>}
+        {!items && !failed && <p>Loading the inventory…</p>}
+        {items && page === "inventory" && <InventoryPage items={items} />}
+      </main>
+    </>
+  );
 }
