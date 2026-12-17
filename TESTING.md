@@ -4,7 +4,7 @@
 
 ```bash
 npm install
-npm test              # 70 tests: timer rules, screens, item data
+npm test              # 76 tests: timer rules, screens, item data
 npm run test:rules    # 32 tests: tries to break the database rules (needs Java 21+)
 ```
 
@@ -58,9 +58,14 @@ Checked in a browser with a script:
 - On a phone the list stops above the bottom bar, and on a phone turned sideways it shrinks to fit the screen.
 - Bug found while checking: on Inventory, the item cards covered the open Category list, because each animated card gets its own layer. Fixed by lifting an open list above everything after it.
 
+## Signing in with an email
+
+Tried in practice mode with made-up accounts: an email on the admin list still can't see anything until its link is opened, then the report loads right away. A wrong password is refused, and signing out and back in works. Real emails can only be checked on the live site.
+
 ## Bugs we found
 
 | Bug | How it showed up | Cause | Fix |
 |---|---|---|---|
 | App opened blank with no wifi | Reloaded with the network off | The files were saved, but fetched with different headers than the page uses. The server's `Vary` header made the browser treat them as different files. | `ignoreVary` in `public/sw.js` |
 | `npm run demo` crashed on Windows | Never reached the website | The setup script forced itself to quit while a connection was still closing | Let it end by itself |
+| The report was refused right after confirming an email | Made a new admin account in practice mode | The app saw the email was confirmed a moment before the database did | Both now go by the same sign-in token (`src/admins.ts`) |

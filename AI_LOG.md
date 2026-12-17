@@ -49,6 +49,14 @@
 - **What it did:** Wrote Inventory Config, its tests, a photo picker that shrinks the picture, and a drawing for items that have no photo. Changed the database rules so each checkout has to use its item's own times, and so only admins can remove items.
 - **What we kept, changed or rejected, and why:** **TO DO**
 
+## 2026-12-16: signing in with an email
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Let admins sign in with an email and password, because school accounts may not work with our site and the district blocks adding personal Google accounts.
+- **What it did:** Added the sign-in form, new accounts, password resets, and a check that people own the email they type.
+- **What it got wrong, and how that was caught:** The report was refused right after a new admin confirmed their email. Trying it in practice mode showed it, and it was fixed.
+- **What we kept, changed or rejected, and why:** **TO DO**
+
 <!-- Copy this for each new entry:
 
 ## DATE: what it was for

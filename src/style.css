@@ -105,6 +105,9 @@ label, .label { font-weight: 600; }
 
 /* Admin */
 .sign-in { display: grid; justify-items: start; gap: 1rem; }
+.sign-in .item-form { width: 100%; margin-top: 0; }
+.or { color: var(--muted); }
+button.link { justify-self: start; padding: 0; border: 0; text-decoration: underline; }
 .admin-top { display: flex; justify-content: space-between; align-items: center; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0; }
 .tabs [aria-pressed="true"] { background: var(--ink); color: #fff; }

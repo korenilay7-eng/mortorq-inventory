@@ -7,7 +7,7 @@ An inventory system that tracks everything in the Team 1515 shop and who has it 
 
 - **On a phone:** type your name, pick an item from the dropdown and get a timer. It's 1 hour, and you can add one more hour, once, unless an admin set different times for that item. If it isn't back in time, your name is flagged.
 - **On the website:** browse all 150 items with photos and see what's checked out.
-- **For admins:** sign in with Google to see who hasn't returned what, add, change or remove items, and set how long each one can be borrowed.
+- **For admins:** sign in with Google, or an email and password, to see who hasn't returned what, add, change or remove items, and set how long each one can be borrowed.
 - **On any device:** it's one website. On a phone or tablet, add it to the home screen and it opens like an app, even with no wifi.
 
 Demo video: *add the link here*
@@ -52,7 +52,7 @@ What each test proves, and the steps to check it by hand, are in [TESTING.md](TE
 ## Put it online
 
 1. Create a project at [console.firebase.google.com](https://console.firebase.google.com) (the free plan is enough) and add a web app to it.
-2. Under Authentication, turn on Google sign-in. Under Firestore Database, create a database.
+2. Under Authentication, turn on Google and Email/Password sign-in. Under Firestore Database, create a database.
 3. Copy `.env.example` to `.env.local` and fill it in from Project settings. For `VITE_FIREBASE_AUTH_DOMAIN`, use your site's own address (`your-project.web.app`), not `firebaseapp.com`: iPhones and iPads block sign-in that goes through a different address. Then add `https://your-project.web.app/__/auth/handler` as an authorized redirect URI on the web client in Google Cloud Console, under APIs & Services, Credentials.
 4. Run `npx firebase login`, then `npx firebase use --add` and pick your project.
 5. Run `npm run deploy`. It prints the website's address.

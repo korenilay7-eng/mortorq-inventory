@@ -57,6 +57,8 @@ We gave up alerts. See the limits below.
 
 **Photos admins add are saved inside the item.** Firebase's file storage needs a paid plan. So the app crops each photo to 400 × 400, which makes it around 20 KB, and saves it as text with the item. Every phone downloads all of them, so this would get slow with hundreds of added photos.
 
+**Admins can use a password instead of Google.** School computers may block personal Google accounts. Anyone can type any email when making an account, so a new one can't see anything until the link we email is opened. The database rules check that too.
+
 **No login for students.** The team wanted to just type a name. Faster, but see the limits.
 
 **React and TypeScript**, the same as the class scouting app, so next year's team can maintain it. React also makes names safe to show: someone who types code as their name just sees it as text.
@@ -68,4 +70,5 @@ We gave up alerts. See the limits below.
 - **Returning with no wifi counts when the phone reconnects,** so it can look late when it wasn't.
 - **With no wifi, two phones can both take the last one.** The second is cancelled when it reconnects.
 - **The rules can be used to move an item's "out" count by one** without checking it out. It's a prank, not a leak: nothing private shows and an admin can correct it in the Firebase console.
+- **Only open a confirmation email you asked for.** If someone else signs up with an admin's email and the admin opens the link, that person gets in.
 - **The photos show the kind of item,** not our exact one.
