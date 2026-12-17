@@ -27,6 +27,8 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(async () => (await caches.match(request)) ?? Response.error()),
+      // ignoreVary: the saved copy was fetched by this script, not the page, so its headers differ
+      // a little. Without this the browser calls it a different file and the app opens blank.
+      .catch(async () => (await caches.match(request, { ignoreVary: true })) ?? Response.error()),
   );
 });
