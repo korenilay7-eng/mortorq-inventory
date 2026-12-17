@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ItemPhoto } from "../components/ItemPhoto.tsx";
+import { Picker } from "../components/Picker.tsx";
 import { noneLeft } from "../loan.ts";
 import type { Item } from "../types.ts";
 
@@ -14,9 +15,10 @@ function stockState(item: Item): "in" | "some-out" | "gone" {
   return item.out > 0 ? "some-out" : "in";
 }
 
-function ItemCard({ item }: { item: Item }) {
+function ItemCard({ item, order }: { item: Item; order: number }) {
+  // Cards come in one after another. Past the first screenful they all come in together.
   return (
-    <li className="item">
+    <li className="item" style={{ "--order": Math.min(order, 16) } as CSSProperties}>
       <ItemPhoto itemId={item.id} />
       <h3>{item.name}</h3>
       <p className={`stock stock--${stockState(item)}`}>{stockText(item)}</p>
@@ -51,18 +53,18 @@ export function InventoryPage({ items }: { items: Item[] }) {
           Search
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Caliper, wire, drill" />
         </label>
-        <label>
-          Category
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">All categories</option>
-            {categories.map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
+        <div className="filter">
+          <label htmlFor="category">Category</label>
+          <Picker
+            id="category" value={category} onChange={setCategory} placeholder="All categories"
+            options={[{ value: "", label: "All categories" }, ...categories.map((name) => ({ value: name, label: name }))]}
+          />
+        </div>
       </div>
 
       {shown.length === 0 && <p>Nothing matches. Try a shorter word or another category.</p>}
       <ul className="items">
-        {shown.map((item) => <ItemCard key={item.id} item={item} />)}
+        {shown.map((item, order) => <ItemCard key={item.id} item={item} order={order} />)}
       </ul>
     </>
   );

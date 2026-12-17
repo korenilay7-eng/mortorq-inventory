@@ -18,7 +18,7 @@ const items = [
 function show(startingItemId = "") {
   const onCheckOut = vi.fn();
   render(<CheckOutForm items={items} startingItemId={startingItemId} onCheckOut={onCheckOut} />);
-  return { onCheckOut, submit: () => userEvent.click(screen.getByRole("button")) };
+  return { onCheckOut, submit: () => userEvent.click(screen.getByRole("button", { name: /Check out for/ })) };
 }
 
 beforeEach(() => localStorage.clear());
@@ -26,7 +26,8 @@ beforeEach(() => localStorage.clear());
 it("checks out the chosen item under the typed name", async () => {
   const { onCheckOut, submit } = show();
   await userEvent.type(screen.getByLabelText("Your name"), "  Sam  Lee ");
-  await userEvent.selectOptions(screen.getByLabelText("Item"), "Caliper");
+  await userEvent.click(screen.getByRole("combobox", { name: "Item" }));
+  await userEvent.click(screen.getByRole("option", { name: "Caliper" }));
   await submit();
   expect(onCheckOut).toHaveBeenCalledWith(caliper, "Sam Lee");
 });
@@ -39,9 +40,10 @@ it("says what's missing instead of checking out", async () => {
   expect(onCheckOut).not.toHaveBeenCalled();
 });
 
-it("won't let you pick an item that's all out", () => {
+it("won't let you pick an item that's all out", async () => {
   show();
-  expect(screen.getByRole("option", { name: "Lights (all out)" })).toBeDisabled();
+  await userEvent.click(screen.getByRole("combobox", { name: "Item" }));
+  expect(screen.getByRole("option", { name: "Lights (all out)" })).toHaveAttribute("aria-disabled", "true");
 });
 
 it("refuses an item that's all out even when a link picked it", async () => {
@@ -51,7 +53,8 @@ it("refuses an item that's all out even when a link picked it", async () => {
   expect(onCheckOut).not.toHaveBeenCalled();
 });
 
-it("leaves out things that aren't for checkout", () => {
+it("leaves out things that aren't for checkout", async () => {
   show();
+  await userEvent.click(screen.getByRole("combobox", { name: "Item" }));
   expect(screen.queryByRole("option", { name: "Memorial mural" })).not.toBeInTheDocument();
 });
