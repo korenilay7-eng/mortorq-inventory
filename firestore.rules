@@ -19,9 +19,29 @@ service cloud.firestore {
       return /databases/$(database)/documents/items/$(itemId);
     }
 
+    function checkoutPath(checkoutId) {
+      return /databases/$(database)/documents/checkouts/$(checkoutId);
+    }
+
     // True if this same save also moves the item's "out" count by the given amount.
     function outCountMoves(itemId, amount) {
       return getAfter(itemPath(itemId)).data.out == get(itemPath(itemId)).data.out + amount;
+    }
+
+    // True if this save creates that checkout, and it's for this item. An old checkout can't be reused.
+    function isNewCheckout(checkoutId, itemId) {
+      return !exists(checkoutPath(checkoutId))
+        && existsAfter(checkoutPath(checkoutId))
+        && getAfter(checkoutPath(checkoutId)).data.itemId == itemId;
+    }
+
+    // True if this save returns that checkout, and it's for this item. Works for checkouts made
+    // before lastCheckout existed too, because it only needs the checkout's own ID.
+    function isReturnedNow(checkoutId, itemId) {
+      let checkout = get(checkoutPath(checkoutId)).data;
+      return checkout.itemId == itemId
+        && checkout.returnedAt == null
+        && getAfter(checkoutPath(checkoutId)).data.returnedAt != null;
     }
 
     match /admins/{email} {
@@ -41,18 +61,26 @@ service cloud.firestore {
           && minutesAreValid(item.get('extendMinutes', 60), 0);
       }
 
-      // Anyone may move "out" by one, but never below zero or above how many we own.
-      function outMovedByOne() {
+      // Anyone may move "out" by one, but only together with a checkout or a return of this item
+      // in the same save. The phone writes that checkout's ID in lastCheckout so we can look it up.
+      // Never below zero or above how many we own.
+      function outMovedByCheckout() {
         let before = resource.data.out;
         let after = request.resource.data.out;
-        return onlyChanges(['out'])
-          && ((after == before - 1 && after >= 0)
-            || (after == before + 1 && (resource.data.quantity == null || after <= resource.data.quantity)));
+        let checkoutId = request.resource.data.lastCheckout;
+        return onlyChanges(['out', 'lastCheckout'])
+          && checkoutId is string
+          && ((after == before + 1
+                && (resource.data.quantity == null || after <= resource.data.quantity)
+                && isNewCheckout(checkoutId, itemId))
+            || (after == before - 1
+                && after >= 0
+                && isReturnedNow(checkoutId, itemId)));
       }
 
       allow read: if true;
       allow create: if isAdmin() && isValidItem();
-      allow update: if (isAdmin() && isValidItem()) || outMovedByOne();
+      allow update: if (isAdmin() && isValidItem()) || outMovedByCheckout();
       // Not while any are out: returning one needs its item to still be here.
       allow delete: if isAdmin() && resource.data.out == 0;
     }
