@@ -8,7 +8,12 @@ import {
   collection, deleteDoc, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc,
   writeBatch, type Firestore,
 } from "firebase/firestore";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadStartingInventory } from "../src/items.ts";
+
+// Lets the app's own code run against the test database.
+const app = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock("../src/firebase.ts", () => ({ get db() { return app.db; } }));
 
 const HOUR = 3_600_000;
 let env: RulesTestEnvironment;
@@ -185,6 +190,62 @@ describe("dodging a flag", () => {
     await startedHoursAgo(3);
     await assertFails(deleteDoc(doc(visitor(), "checkouts/old")));
     await assertFails(deleteDoc(doc(admin(), "checkouts/old")));
+  });
+});
+
+describe("clearing flags", () => {
+  const clear = (db: Firestore, changes = {}) => updateDoc(doc(db, "checkouts/old"), { flagCleared: true, ...changes });
+
+  it("works for an admin once the item is back", async () => {
+    await startedHoursAgo(3);
+    await giveBack(visitor(), "old");
+    await assertSucceeds(clear(admin()));
+  });
+
+  it("is refused for everyone else", async () => {
+    await startedHoursAgo(3);
+    await giveBack(visitor(), "old");
+    await assertFails(clear(visitor()));
+    await assertFails(clear(signedIn("student@example.com")));
+  });
+
+  it("is refused while the item is still out", async () => {
+    await startedHoursAgo(3);
+    await assertFails(clear(admin()));
+  });
+
+  it("can't change anything else on the record", async () => {
+    await startedHoursAgo(3);
+    await giveBack(visitor(), "old");
+    await assertFails(clear(admin(), { personName: "Someone Else" }));
+    await assertFails(clear(admin(), { flagCleared: "yes" }));
+  });
+
+  it("can't be set ahead of time on a new checkout", async () => {
+    await assertFails(checkOut(visitor(), "a", { flagCleared: true }));
+  });
+
+  it("can clear a whole season at once", async () => {
+    await setUp(async (db) => {
+      const batch = writeBatch(db);
+      for (let i = 0; i < 500; i++) batch.set(doc(db, `checkouts/late${i}`), { ...newCheckout(), returnedAt: Timestamp.now() });
+      await batch.commit();
+    });
+    const db = admin();
+    const batch = writeBatch(db);
+    for (let i = 0; i < 500; i++) batch.update(doc(db, `checkouts/late${i}`), { flagCleared: true });
+    await assertSucceeds(batch.commit());
+  });
+});
+
+describe("loading the starting items", () => {
+  it("adds what's missing and leaves what's there alone", async () => {
+    const torque = { ...item, name: "Torque wrenches", quantity: 3, out: 2 };
+    await setUp((db) => setDoc(doc(db, "items/torque-wrenches"), torque));
+    app.db = admin();
+    await loadStartingInventory();
+    expect((await getDoc(doc(visitor(), "items/torque-wrenches"))).data()).toEqual(torque);
+    expect((await getDoc(doc(visitor(), "items/caliper"))).data()?.out).toBe(0);
   });
 });
 

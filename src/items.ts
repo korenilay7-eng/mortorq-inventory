@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, onSnapshot, runTransaction, updateDoc } from "firebase/firestore";
 import { db } from "./firebase.ts";
 import type { Item } from "./types.ts";
 
@@ -35,12 +35,17 @@ export function removeItem(itemId: string): Promise<void> {
   return deleteDoc(doc(db, "items", itemId));
 }
 
-/** First-time setup: copies the team spreadsheet into an empty database. Admins only. */
+/**
+ * First-time setup: copies the team spreadsheet into the database. Admins only.
+ * It skips items that are already there, so it can never reset how many are out. A transaction
+ * checks the server, not this phone's copy, and starts over if someone else changes an item meanwhile.
+ */
 export async function loadStartingInventory(): Promise<void> {
   const { default: startingItems } = await import("../data/inventory.json");
-  const batch = writeBatch(db);
-  for (const { id, ...item } of startingItems) {
-    batch.set(doc(db, "items", id), { ...item, out: 0 });
-  }
-  await batch.commit();
+  await runTransaction(db, async (transaction) => {
+    const saved = await Promise.all(startingItems.map(({ id }) => transaction.get(doc(db, "items", id))));
+    startingItems.forEach(({ id: _id, ...item }, index) => {
+      if (!saved[index].exists()) transaction.set(saved[index].ref, { ...item, out: 0 });
+    });
+  });
 }

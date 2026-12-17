@@ -30,4 +30,6 @@ export interface Checkout extends LoanTimes {
   checkedOutAt: Date;
   extended: boolean;
   returnedAt: Date | null;
+  /** An admin forgave this late return. The record stays, but it stops counting as a flag. */
+  flagCleared?: boolean;
 }

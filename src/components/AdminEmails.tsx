@@ -23,7 +23,7 @@ export function AdminEmails({ myEmail }: { myEmail: string }) {
   return (
     <section className="report">
       <h2>Who is an admin?</h2>
-      <p>Anyone here can sign in with Google and see the reports.</p>
+      <p>Anyone here can sign in, with Google or a password, and see the reports.</p>
       <ul>
         {emails.map((email) => (
           <li key={email}>

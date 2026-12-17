@@ -18,6 +18,7 @@ function toCheckout(snapshot: DocumentSnapshot): Checkout {
     returnedAt: data.returnedAt?.toDate() ?? null,
     loanMinutes: data.loanMinutes,
     extendMinutes: data.extendMinutes,
+    flagCleared: data.flagCleared,
   };
 }
 
@@ -50,6 +51,13 @@ export function giveBack(checkout: Checkout): Promise<void> {
   const batch = writeBatch(db);
   batch.update(doc(db, "checkouts", checkout.id), { returnedAt: serverTimestamp() });
   batch.update(doc(db, "items", checkout.itemId), { out: increment(-1) });
+  return batch.commit();
+}
+
+/** Admins only. The records stay, marked as cleared, so the history is never lost. */
+export function clearFlags(checkouts: Checkout[]): Promise<void> {
+  const batch = writeBatch(db); // holds 500, the most watchReturned ever gives us
+  for (const { id } of checkouts) batch.update(doc(db, "checkouts", id), { flagCleared: true });
   return batch.commit();
 }
 
