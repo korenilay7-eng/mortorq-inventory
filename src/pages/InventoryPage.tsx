@@ -7,7 +7,7 @@ import type { Item } from "../types.ts";
 function stockText(item: Item): string {
   if (!item.canCheckOut) return "Not for checkout";
   if (item.quantity === null) return item.out === 0 ? "In the shop" : `${item.out} out`;
-  return `${item.quantity - item.out} of ${item.quantity} left`;
+  return `${Math.max(0, item.quantity - item.out)} of ${item.quantity} left`;
 }
 
 function stockState(item: Item): "in" | "some-out" | "gone" {

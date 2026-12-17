@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { cleanName, LOAN_MS, noneLeft } from "../loan.ts";
+import { cleanName, formatLength, loanMinutes, noneLeft } from "../loan.ts";
 import { savedName, saveName } from "../thisPhone.ts";
 import type { Item } from "../types.ts";
 import { ItemPhoto } from "./ItemPhoto.tsx";
@@ -10,8 +10,6 @@ interface Props {
   startingItemId: string;
   onCheckOut: (item: Item, personName: string) => void;
 }
-
-const loanLength = LOAN_MS === 3_600_000 ? "1 hour" : `${LOAN_MS / 60_000} min`;
 
 export function CheckOutForm({ items, startingItemId, onCheckOut }: Props) {
   const [name, setName] = useState(savedName);
@@ -72,7 +70,7 @@ export function CheckOutForm({ items, startingItemId, onCheckOut }: Props) {
         </div>
       )}
 
-      <button className="primary" type="submit">Check out for {loanLength}</button>
+      <button className="primary" type="submit">Check out{item && ` for ${formatLength(loanMinutes(item))}`}</button>
     </form>
   );
 }

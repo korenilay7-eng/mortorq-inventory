@@ -1,4 +1,11 @@
-export interface Item {
+/** Set by admins for each item. Left out means the usual hour. */
+export interface LoanTimes {
+  loanMinutes?: number;
+  /** How much one extension adds. 0 means it can't be extended. */
+  extendMinutes?: number;
+}
+
+export interface Item extends LoanTimes {
   id: string;
   name: string;
   category: string;
@@ -10,9 +17,12 @@ export interface Item {
   canCheckOut: boolean;
   /** How many are checked out right now. */
   out: number;
+  /** A photo an admin added, stored as text. The first 150 items use files in public/items instead. */
+  photo?: string;
 }
 
-export interface Checkout {
+/** Keeps its own copy of the times, so changing an item never moves a timer that's already running. */
+export interface Checkout extends LoanTimes {
   id: string;
   itemId: string;
   itemName: string;

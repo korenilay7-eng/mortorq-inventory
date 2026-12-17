@@ -65,10 +65,10 @@ function giveBack(db: Firestore, id: string) {
 }
 
 /** A checkout that started some hours ago, put straight into the database. */
-const startedHoursAgo = (hours: number) =>
+const startedHoursAgo = (hours: number, changes = {}) =>
   setUp(async (db) => {
     const checkedOutAt = Timestamp.fromMillis(Date.now() - hours * HOUR);
-    await setDoc(doc(db, "checkouts/old"), { ...newCheckout(), checkedOutAt });
+    await setDoc(doc(db, "checkouts/old"), { ...newCheckout(), checkedOutAt, ...changes });
     await updateDoc(doc(db, "items/ladders"), { out: 1 });
   });
 
@@ -116,6 +116,39 @@ describe("extending", () => {
   it("is refused after the hour is up", async () => {
     await startedHoursAgo(1.1);
     await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { extended: true }));
+  });
+});
+
+describe("items with their own times", () => {
+  beforeEach(() => setUp((db) => updateDoc(doc(db, "items/ladders"), { loanMinutes: 180, extendMinutes: 30 })));
+
+  it("makes a checkout use exactly the item's times", async () => {
+    await assertFails(checkOut(visitor(), "a"));
+    await assertFails(checkOut(visitor(), "a", { loanMinutes: 9999, extendMinutes: 30 }));
+    await assertFails(checkOut(visitor(), "a", { loanMinutes: 180, extendMinutes: 9999 }));
+    await assertSucceeds(checkOut(visitor(), "a", { loanMinutes: 180, extendMinutes: 30 }));
+  });
+
+  it("can't make up a longer time for a normal item", async () => {
+    await setUp((db) => setDoc(doc(db, "items/ladders"), item));
+    await assertFails(checkOut(visitor(), "a", { loanMinutes: 180 }));
+  });
+
+  it("allows an extension until the item's own time is up", async () => {
+    await startedHoursAgo(2, { loanMinutes: 180, extendMinutes: 30 });
+    await assertSucceeds(updateDoc(doc(visitor(), "checkouts/old"), { extended: true }));
+    await startedHoursAgo(3.1, { loanMinutes: 180, extendMinutes: 30 });
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { extended: true }));
+  });
+
+  it("refuses an extension when the item doesn't allow one", async () => {
+    await startedHoursAgo(0.5, { extendMinutes: 0 });
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { extended: true }));
+  });
+
+  it("can't change the time on a running checkout", async () => {
+    await startedHoursAgo(0.5);
+    await assertFails(updateDoc(doc(visitor(), "checkouts/old"), { loanMinutes: 9999 }));
   });
 });
 
@@ -174,6 +207,34 @@ describe("the admin report", () => {
 });
 
 describe("admin powers", () => {
+  it("lets only admins add items", async () => {
+    await assertSucceeds(setDoc(doc(admin(), "items/new"), item));
+    await assertFails(setDoc(doc(visitor(), "items/new2"), item));
+    await assertFails(setDoc(doc(signedIn("student@example.com"), "items/new2"), item));
+    await assertFails(setDoc(doc(admin(), "items/new2"), { ...item, quantity: -1 }));
+  });
+
+  it("lets only admins change an item's times, within limits", async () => {
+    const ladders = (db: Firestore) => doc(db, "items/ladders");
+    await assertSucceeds(updateDoc(ladders(admin()), { loanMinutes: 30, extendMinutes: 0 }));
+    await assertFails(updateDoc(ladders(visitor()), { loanMinutes: 30 }));
+    await assertFails(updateDoc(ladders(admin()), { loanMinutes: 0 }));
+    await assertFails(updateDoc(ladders(admin()), { loanMinutes: 10081 }));
+    await assertFails(updateDoc(ladders(admin()), { extendMinutes: -1 }));
+  });
+
+  it("lets only admins remove items, and never one that's out", async () => {
+    await assertFails(deleteDoc(doc(visitor(), "items/mural")));
+    await assertSucceeds(deleteDoc(doc(admin(), "items/mural")));
+    await checkOut(visitor(), "a");
+    await assertFails(deleteDoc(doc(admin(), "items/ladders")));
+  });
+
+  it("lets anyone check out an item an admin added", async () => {
+    await setDoc(doc(admin(), "items/new"), { ...item, name: "Heat gun" });
+    await assertSucceeds(checkOut(visitor(), "a", { itemId: "new", itemName: "Heat gun" }));
+  });
+
   it("lets only admins add admins", async () => {
     await assertSucceeds(setDoc(doc(admin(), "admins/new@example.com"), {}));
     const student = signedIn("student@example.com");

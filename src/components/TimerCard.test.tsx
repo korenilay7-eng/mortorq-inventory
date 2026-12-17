@@ -34,6 +34,12 @@ it("offers more time only once", () => {
   expect(screen.queryByRole("button", { name: "Add 1 hour" })).not.toBeInTheDocument();
 });
 
+it("uses the item's own times", () => {
+  show(10, { loanMinutes: 30, extendMinutes: 15 });
+  expect(screen.getByRole("timer")).toHaveTextContent(/^(20:00|19:59)$/);
+  expect(screen.getByRole("button", { name: "Add 15 min" })).toBeInTheDocument();
+});
+
 it("flags you when time runs out, and it's too late for more time", () => {
   show(65);
   expect(screen.getByRole("timer")).toHaveTextContent(/^Late 5:0/);

@@ -18,7 +18,7 @@ const items = [
 function show(startingItemId = "") {
   const onCheckOut = vi.fn();
   render(<CheckOutForm items={items} startingItemId={startingItemId} onCheckOut={onCheckOut} />);
-  return { onCheckOut, submit: () => userEvent.click(screen.getByRole("button", { name: /Check out for/ })) };
+  return { onCheckOut, submit: () => userEvent.click(screen.getByRole("button", { name: /^Check out/ })) };
 }
 
 beforeEach(() => localStorage.clear());

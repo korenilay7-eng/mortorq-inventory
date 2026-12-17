@@ -4,28 +4,30 @@
 
 ```bash
 npm install
-npm test              # 41 tests: timer rules, screens, item data
-npm run test:rules    # 23 tests: tries to break the database rules (needs Java 21+)
+npm test              # 70 tests: timer rules, screens, item data
+npm run test:rules    # 32 tests: tries to break the database rules (needs Java 21+)
 ```
 
 Both run on every pull request too (`.github/workflows/ci.yml`).
 
 | What's tested | Where | Examples |
 |---|---|---|
-| Borrowing rules | `src/loan.test.ts` | Not late at exactly 1 hour, late 1 second after. Can't extend twice. |
-| Screens | `src/components/*.test.tsx` | Says what's missing. Won't offer an item that's all out. |
+| Borrowing rules | `src/loan.test.ts` | Not late at exactly 1 hour, late 1 second after. Can't extend twice. Items with their own times. |
+| Screens | `src/components/*.test.tsx` | Says what's missing. Won't offer an item that's all out. Won't add an item we already have. Asks before removing one. |
 | Item data | `tests/data.test.ts` | All 150 items are there, each with a photo. |
-| Database rules | `tests/firestore.rules.test.ts` | Two people tap at the same moment for the last one. Faking a start time. A student opening the admin report. |
+| Database rules | `tests/firestore.rules.test.ts` | Two people tap at the same moment for the last one. Faking a start time. A student opening the admin report. Making up a longer checkout time. |
 
 ## Check it by hand
 
 Run `npm run demo`. Timers last 1 minute.
 
 1. **Bad input.** Press Check out with nothing filled in. It should say what's missing.
-2. **Extending.** Check out hammers and press Add 1 hour. The timer should pass 1:00 and the button should disappear.
+2. **Extending.** Check out hammers and press Add 1 min. The timer should pass 1:00 and the button should disappear.
 3. **Going overdue.** Wait for the timer to run out. The tag should turn red.
 4. **The report.** Open Admin and sign in as Demo Admin. You should be under Not returned.
-5. **Not an admin.** Sign out, then sign in with any other made-up email. It should refuse you.
+5. **Adding an item.** On the Admin page, open Inventory Config, press Add an item and add a heat gun with a photo. It should show up on Inventory with your photo (or a drawing of a box if you skip it), and you should be able to check it out. Adding it again should be refused.
+6. **An item's own times.** Edit the Caliper to 30 minutes with a 15 minute extension, then check it out. The timer should start at 30:00, with an Add 15 min button. While it's out, you shouldn't be able to remove it.
+7. **Not an admin.** Sign out, then sign in with any other made-up email. It should refuse you.
 
 **No wifi** needs the online version, because the saved copy is off in the demo. Open the site, check something out, turn on airplane mode, close the app and open it again. The timer should still be running. Press I returned it, turn airplane mode off, and it should say it's returned.
 

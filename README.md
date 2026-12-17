@@ -5,9 +5,9 @@ An inventory system that tracks everything in the Team 1515 shop and who has it 
 **Live site:** https://mortorq-inventory.web.app
 **Team:** Ilay ([@korenilay7-eng](https://github.com/korenilay7-eng)) and Ivan ([@Ivan-Paige](https://github.com/Ivan-Paige)), MorTorq 1515, Beverly Hills High School
 
-- **On a phone:** type your name, pick an item from the dropdown and get a 1-hour timer. You can add one more hour, once. If it isn't back in time, your name is flagged.
+- **On a phone:** type your name, pick an item from the dropdown and get a timer. It's 1 hour, and you can add one more hour, once, unless an admin set different times for that item. If it isn't back in time, your name is flagged.
 - **On the website:** browse all 150 items with photos and see what's checked out.
-- **For admins:** sign in with Google to see who hasn't returned what.
+- **For admins:** sign in with Google to see who hasn't returned what, add, change or remove items, and set how long each one can be borrowed.
 - **On any device:** it's one website. On a phone or tablet, add it to the home screen and it opens like an app, even with no wifi.
 
 Demo video: *add the link here*

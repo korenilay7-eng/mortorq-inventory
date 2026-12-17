@@ -30,9 +30,15 @@ service cloud.firestore {
     }
 
     match /items/{itemId} {
-      function countIsValid() {
-        let quantity = request.resource.data.quantity;
-        return quantity == null || (quantity is int && quantity >= 0);
+      function minutesAreValid(minutes, least) {
+        return minutes is int && minutes >= least && minutes <= 10080; // 1 week
+      }
+
+      function isValidItem() {
+        let item = request.resource.data;
+        return (item.quantity == null || (item.quantity is int && item.quantity >= 0))
+          && minutesAreValid(item.get('loanMinutes', 60), 1)
+          && minutesAreValid(item.get('extendMinutes', 60), 0);
       }
 
       // Anyone may move "out" by one, but never below zero or above how many we own.
@@ -45,15 +51,20 @@ service cloud.firestore {
       }
 
       allow read: if true;
-      allow create: if isAdmin() && countIsValid();
-      allow update: if (isAdmin() && countIsValid()) || outMovedByOne();
+      allow create: if isAdmin() && isValidItem();
+      allow update: if (isAdmin() && isValidItem()) || outMovedByOne();
+      // Not while any are out: returning one needs its item to still be here.
+      allow delete: if isAdmin() && resource.data.out == 0;
     }
 
     match /checkouts/{checkoutId} {
       function isCheckout() {
         let c = request.resource.data;
         let item = get(itemPath(c.itemId)).data;
-        return c.keys().hasOnly(['itemId', 'itemName', 'personName', 'checkedOutAt', 'extended', 'returnedAt'])
+        return c.keys().hasOnly(['itemId', 'itemName', 'personName', 'checkedOutAt', 'extended', 'returnedAt', 'loanMinutes', 'extendMinutes'])
+          // Items nobody has set times for leave these out, and get the usual hour.
+          && c.get('loanMinutes', 60) == item.get('loanMinutes', 60)
+          && c.get('extendMinutes', 60) == item.get('extendMinutes', 60)
           && c.personName is string && c.personName.size() >= 2 && c.personName.size() <= 60
           && c.itemName == item.name
           && item.canCheckOut
@@ -68,7 +79,8 @@ service cloud.firestore {
           && resource.data.extended == false
           && request.resource.data.extended == true
           && resource.data.returnedAt == null
-          && request.time < resource.data.checkedOutAt + duration.value(1, 'h');
+          && resource.data.get('extendMinutes', 60) > 0
+          && request.time < resource.data.checkedOutAt + duration.value(resource.data.get('loanMinutes', 60), 'm');
       }
 
       function isReturn() {
