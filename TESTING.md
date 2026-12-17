@@ -4,8 +4,8 @@
 
 ```bash
 npm install
-npm test              # 76 tests: timer rules, screens, item data
-npm run test:rules    # 32 tests: tries to break the database rules (needs Java 21+)
+npm test              # 82 tests: timer rules, screens, item data
+npm run test:rules    # 39 tests: tries to break the database rules (needs Java 21+)
 ```
 
 Both run on every pull request too (`.github/workflows/ci.yml`).

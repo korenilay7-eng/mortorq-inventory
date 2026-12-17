@@ -130,6 +130,10 @@ button.link { justify-self: start; padding: 0; border: 0; text-decoration: under
 .form-buttons .primary { flex: 1; }
 .remove-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .remove-item p { flex: 1 1 100%; }
+.clear-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.clear-flags p { flex: 1 1 220px; }
+.report li .clear-flags { flex: 1 1 100%; }
+.flags li { flex-wrap: wrap; }
 button.danger { color: var(--red); }
 .config-top { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
 .config-top input { flex: 1 1 200px; width: auto; }

@@ -45,6 +45,10 @@ We gave up alerts. See the limits below.
 
 **A flag is worked out, not saved.** We store when something was taken and whether it was extended. "Overdue" is just comparing that to the clock (`isOverdue` in `src/loan.ts`). Saving a flag would need a server awake at the right minute, and if it missed, the flag would be wrong. This can't miss.
 
+**Clearing a flag keeps the record.** An admin can clear one person's flags, or everyone's for a new season. The checkout gets marked as cleared instead of deleted, so the history stays. Something still out can't be cleared, only returned. Ivan asked for this in review.
+
+**Loading the starting items never replaces one.** It asks the server which items exist and only adds the missing ones, so it can't reset how many are out. Ivan spotted that risk in review.
+
 **Start times come from the server.** Otherwise changing your phone's clock would buy you more time. The rules refuse any checkout or return whose time isn't the server's own.
 
 **Only admins can list checkouts.** Names of people who are late shouldn't be public. A phone can look up its own checkout because it knows that checkout's random ID.

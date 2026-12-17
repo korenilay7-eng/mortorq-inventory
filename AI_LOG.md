@@ -57,6 +57,13 @@
 - **What it got wrong, and how that was caught:** The report was refused right after a new admin confirmed their email. Trying it in practice mode showed it, and it was fixed.
 - **What we kept, changed or rejected, and why:** **TO DO**
 
+## 2026-12-16: changes from Ivan's review
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Do what Ilay promised in the review replies: let admins clear flags (#11), make loading the starting items safer (#9), and replace the broken picture icon (#12).
+- **What it did:** Added clearing flags for one person or a whole new season, made loading items skip any that already exist, and recolored the box drawing.
+- **What we kept, changed or rejected, and why:** Ilay looked at four designs for a missing photo, turned down the category icon Claude recommended, and chose the box on a reddish background. **TO DO: add why, and anything else you changed.**
+
 <!-- Copy this for each new entry:
 
 ## DATE: what it was for

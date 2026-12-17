@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { giveBack, watchReturned, watchUnreturned } from "../checkouts.ts";
+import { clearFlags, giveBack, watchReturned, watchUnreturned } from "../checkouts.ts";
 import { useNow } from "../hooks/useNow.ts";
-import { countFlags, dueAt, formatDuration, isOverdue, msLeft, wasReturnedLate } from "../loan.ts";
+import { countFlags, dueAt, formatDuration, hasLateFlag, isOverdue, msLeft, samePerson } from "../loan.ts";
 import type { Checkout } from "../types.ts";
+import { FlagList } from "./FlagList.tsx";
 import { ItemPhoto } from "./ItemPhoto.tsx";
 
 function formatDate(date: Date): string {
@@ -62,7 +63,7 @@ export function Reports() {
   const soonestDueFirst = [...unreturned].sort((a, b) => dueAt(a).getTime() - dueAt(b).getTime());
   const overdue = soonestDueFirst.filter((c) => isOverdue(c, now));
   const onTime = soonestDueFirst.filter((c) => !isOverdue(c, now));
-  const late = returned.filter(wasReturnedLate);
+  const late = returned.filter(hasLateFlag);
   const people = countFlags([...overdue, ...late]);
 
   const markReturned = (checkout: Checkout) => (
@@ -89,17 +90,11 @@ export function Reports() {
         detail={(c) => `${formatDuration(msLeft(c, c.returnedAt!))} late. Returned ${formatDate(c.returnedAt!)}`}
       />
       {people.length > 0 && (
-        <section className="report">
-          <h2>Flags by person</h2>
-          <ul>
-            {people.map(({ personName, flags }) => (
-              <li key={personName}>
-                <strong className="report-main">{personName}</strong>
-                <p>{flags}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <FlagList
+          people={people}
+          clearable={(personName) => late.filter((c) => personName === undefined || samePerson(c.personName, personName))}
+          onClear={clearFlags}
+        />
       )}
     </>
   );
