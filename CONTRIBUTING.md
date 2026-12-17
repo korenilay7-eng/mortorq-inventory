@@ -7,7 +7,7 @@
 | **What I did** | Designed the app and how it operates | Came up with the idea |
 | **Feature I built myself** | | |
 | **My main pull requests** | | |
-| **Hardest problem I solved** | | |
+| **Hardest problem I solved** | The live site opened with an empty database, so there was nothing to check out. I noticed it and we loaded all 150 items. It was hard because it meant working with Firebase, which was pretty confusing at first. | |
 
 The first version of the code was written with Claude Code. See [AI_LOG.md](AI_LOG.md).
 
