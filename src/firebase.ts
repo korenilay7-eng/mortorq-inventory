@@ -9,7 +9,8 @@ const useEmulators = env.VITE_USE_EMULATORS === "true";
 
 const app = initializeApp(
   useEmulators
-    ? { apiKey: "demo", projectId: "demo-mortorq" }
+    // Sign-in won't start without an authDomain, even though the practice sign-in never uses it.
+    ? { apiKey: "demo", projectId: "demo-mortorq", authDomain: "demo-mortorq.firebaseapp.com" }
     : {
         apiKey: env.VITE_FIREBASE_API_KEY,
         authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,

@@ -11,6 +11,37 @@
 - **What it left out on purpose:** Two things on the spreadsheet, "Flamethrower" and "Knife collection", because the sheet says they're unconfirmed.
 - **What we kept, changed or rejected, and why:** **TO DO: fill this in as you review each pull request.**
 
+## 2026-12-11: putting it online
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Set up the Firebase project, publish the site and turn on Google sign-in for admins.
+- **What it did:** Published the site, turned on sign-in and added the first admin.
+- **What it got wrong, and how that was caught:** The live site had no items on it. Ilay opened it and asked where they were. Claude then loaded all 150.
+- **What we kept, changed or rejected, and why:** **TO DO**
+
+## 2026-12-11: phones, tablets and computers
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Make sure it works on computers, phones and tablets.
+- **What it did:** Measured every page at six screen sizes. Made admin sign-in work when a phone blocks pop-ups, and fixed buttons that stayed shaded after a tap.
+- **What we kept, changed or rejected, and why:** **TO DO**
+
+## 2026-12-11: animations and our own dropdown
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Make the site more interactive: things appear smoothly one after another, and grow when you hover over them.
+- **What it did:** Added the animations. It said a normal dropdown list can't be animated and offered to build one, and we said yes.
+- **What it got wrong, and how that was caught:** A browser test showed the item cards covering the open Category list, and the list running off the screen on a phone turned sideways. Both were fixed.
+- **What we kept, changed or rejected, and why:** **TO DO**
+
+## 2026-12-11: README and screenshots
+
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **What we asked for:** Add what the README was missing.
+- **What it did:** Added the live link, team, screenshots and test steps.
+- **What it got wrong, and how that was caught:** Admin sign-in was broken in practice mode. Taking the admin screenshot showed it, and it was fixed.
+- **What we kept, changed or rejected, and why:** **TO DO**
+
 <!-- Copy this for each new entry:
 
 ## DATE: what it was for
