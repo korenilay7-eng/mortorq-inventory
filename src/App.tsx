@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { AddedPhotos } from "./components/ItemPhoto.tsx";
 import { useItems } from "./hooks/useItems.ts";
 import { useOnline } from "./hooks/useOnline.ts";
 import { usePage } from "./hooks/usePage.ts";
@@ -16,9 +18,13 @@ export function App() {
   const { page, itemId } = usePage();
   const { items, failed } = useItems();
   const online = useOnline();
+  const photos = useMemo(
+    () => Object.fromEntries((items ?? []).flatMap((item) => (item.photo ? [[item.id, item.photo]] : []))),
+    [items],
+  );
 
   return (
-    <>
+    <AddedPhotos value={photos}>
       <header className="top">
         <a className="wordmark" href="#inventory">MorTorq <span>1515</span></a>
         <nav aria-label="Main">
@@ -40,6 +46,6 @@ export function App() {
         {page === "credits" && <CreditsPage />}
       </main>
       <footer><a href="#credits">Photo credits</a></footer>
-    </>
+    </AddedPhotos>
   );
 }

@@ -2,10 +2,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { addItem } from "../items.ts";
+import { shrinkPhoto } from "../photo.ts";
 import type { Item } from "../types.ts";
 import { AddItem } from "./AddItem.tsx";
 
 vi.mock("../items.ts", () => ({ addItem: vi.fn() }));
+// The fake browser these tests run in can't open pictures.
+vi.mock("../photo.ts", () => ({ shrinkPhoto: vi.fn() }));
 const save = vi.mocked(addItem);
 
 const caliper: Item = {
@@ -43,6 +46,23 @@ it("saves a blank count as not counted, and something that stays put", async () 
   await userEvent.click(screen.getByLabelText("People can check this out"));
   await submit();
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ quantity: null, canCheckOut: false }));
+});
+
+it("saves the photo you picked, and only that one", async () => {
+  vi.mocked(shrinkPhoto).mockResolvedValue("data:image/jpeg;base64,small");
+  await type("Name", "Heat gun");
+  await pickTools();
+  await userEvent.upload(screen.getByLabelText("Add photo"), new File(["x"], "gun.jpg", { type: "image/jpeg" }));
+  expect(screen.getByAltText("The photo you picked")).toBeInTheDocument();
+  await submit();
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ photo: "data:image/jpeg;base64,small" }));
+  expect(screen.getByAltText("No photo yet")).toBeInTheDocument();
+});
+
+it("says so when a photo won't open", async () => {
+  vi.mocked(shrinkPhoto).mockRejectedValue(new Error("not a picture"));
+  await userEvent.upload(screen.getByLabelText("Add photo"), new File(["x"], "gun.jpg", { type: "image/jpeg" }));
+  expect(screen.getByText("That file didn't open. Try a JPG or PNG.")).toBeInTheDocument();
 });
 
 it("says what's missing instead of saving", async () => {

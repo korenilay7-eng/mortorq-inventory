@@ -4,7 +4,7 @@
 
 ```bash
 npm install
-npm test              # 54 tests: timer rules, screens, item data
+npm test              # 56 tests: timer rules, screens, item data
 npm run test:rules    # 25 tests: tries to break the database rules (needs Java 21+)
 ```
 
@@ -25,7 +25,7 @@ Run `npm run demo`. Timers last 1 minute.
 2. **Extending.** Check out hammers and press Add 1 hour. The timer should pass 1:00 and the button should disappear.
 3. **Going overdue.** Wait for the timer to run out. The tag should turn red.
 4. **The report.** Open Admin and sign in as Demo Admin. You should be under Not returned.
-5. **Adding an item.** On the Admin page, open Add item and add a heat gun. It should show up on Inventory with a drawing of a box, and you should be able to check it out. Adding it again should be refused.
+5. **Adding an item.** On the Admin page, open Add item and add a heat gun with a photo. It should show up on Inventory with your photo (or a drawing of a box if you skip it), and you should be able to check it out. Adding it again should be refused.
 6. **Not an admin.** Sign out, then sign in with any other made-up email. It should refuse you.
 
 **No wifi** needs the online version, because the saved copy is off in the demo. Open the site, check something out, turn on airplane mode, close the app and open it again. The timer should still be running. Press I returned it, turn airplane mode off, and it should say it's returned.

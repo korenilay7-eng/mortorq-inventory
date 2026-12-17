@@ -45,8 +45,8 @@
 ## 2026-12-16: adding items
 
 - **Tool:** Claude Code (Claude Opus 5.5)
-- **What we asked for:** Let admins add items to the inventory.
-- **What it did:** Wrote the Add item form on the Admin page, its tests, and a drawing for items that have no photo. The database rules already let only admins create items, so it added tests for that instead of changing the rules.
+- **What we asked for:** Let admins add items to the inventory. Its first version had no photos, so Ilay asked for a way to add one.
+- **What it did:** Wrote the Add item form on the Admin page, its tests, a photo picker that shrinks the picture, and a drawing for items that have no photo. The database rules already let only admins create items, so it added tests for that instead of changing the rules.
 - **What we kept, changed or rejected, and why:** **TO DO**
 
 <!-- Copy this for each new entry:

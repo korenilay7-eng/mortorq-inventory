@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { addItem } from "../items.ts";
+import { shrinkPhoto } from "../photo.ts";
 import type { Item } from "../types.ts";
 import { Picker } from "./Picker.tsx";
 
@@ -12,6 +13,9 @@ export function AddItem({ items }: { items: Item[] }) {
   const [count, setCount] = useState("");
   const [notes, setNotes] = useState("");
   const [canCheckOut, setCanCheckOut] = useState(true);
+  const [photo, setPhoto] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const [shrinking, setShrinking] = useState(false);
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -30,20 +34,37 @@ export function AddItem({ items }: { items: Item[] }) {
   const countError = quantity === null || (Number.isInteger(quantity) && quantity >= 0)
     ? "" : "Type a whole number, or leave it blank.";
 
+  async function handlePhoto({ target }: ChangeEvent<HTMLInputElement>) {
+    const file = target.files?.[0];
+    target.value = ""; // so picking the same photo again still counts as a change
+    if (!file) return;
+    setPhotoError("");
+    setShrinking(true);
+    try {
+      setPhoto(await shrinkPhoto(file));
+    } catch {
+      setPhotoError("That file didn't open. Try a JPG or PNG.");
+    } finally {
+      setShrinking(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setTried(true);
     setMessage("");
     setSaveError("");
-    if (saving || nameError || categoryError || countError) return;
+    if (saving || shrinking || nameError || categoryError || countError) return;
     setSaving(true);
     try {
-      await addItem({ name: newName, category, quantity, notes: tidy(notes), canCheckOut });
+      await addItem({ name: newName, category, quantity, notes: tidy(notes), canCheckOut, ...(photo && { photo }) });
       setMessage(`${newName} added.`);
       // The category stays, because new things often come in a batch of the same kind.
       setName("");
       setCount("");
       setNotes("");
+      setPhoto("");
+      setPhotoError("");
       setCanCheckOut(true);
       setTried(false);
     } catch {
@@ -87,12 +108,23 @@ export function AddItem({ items }: { items: Item[] }) {
           placeholder="Size, where it's kept"
         />
 
+        <span className="label">Photo (optional)</span>
+        <div className="photo-row">
+          <img className="photo" src={photo || "/no-photo.svg"} alt={photo ? "The photo you picked" : "No photo yet"} />
+          <label className="file">
+            {photo ? "Change photo" : "Add photo"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} aria-describedby="new-photo-error" />
+          </label>
+          {photo && <button type="button" onClick={() => setPhoto("")}>Remove</button>}
+        </div>
+        <p className="error" id="new-photo-error">{photoError}</p>
+
         <label className="check">
           <input type="checkbox" checked={canCheckOut} onChange={(e) => setCanCheckOut(e.target.checked)} />
           People can check this out
         </label>
 
-        <button className="primary" type="submit" disabled={saving}>{saving ? "Adding…" : "Add item"}</button>
+        <button className="primary" type="submit" disabled={saving || shrinking}>{saving ? "Adding…" : "Add item"}</button>
       </form>
       {saveError && <p className="error" role="alert">{saveError}</p>}
     </section>

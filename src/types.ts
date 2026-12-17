@@ -10,6 +10,8 @@ export interface Item {
   canCheckOut: boolean;
   /** How many are checked out right now. */
   out: number;
+  /** A photo an admin added, stored as text. The first 150 items use files in public/items instead. */
+  photo?: string;
 }
 
 export interface Checkout {

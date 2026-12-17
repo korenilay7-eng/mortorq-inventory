@@ -18,7 +18,7 @@ export function setQuantity(itemId: string, quantity: number | null): Promise<vo
   return updateDoc(doc(db, "items", itemId), { quantity });
 }
 
-export type NewItem = Pick<Item, "name" | "category" | "quantity" | "notes" | "canCheckOut">;
+export type NewItem = Pick<Item, "name" | "category" | "quantity" | "notes" | "canCheckOut" | "photo">;
 
 /** Admins only. The database makes up the ID, so a new item can never replace an old one. */
 export async function addItem(item: NewItem): Promise<void> {

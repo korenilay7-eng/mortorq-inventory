@@ -51,6 +51,8 @@ We gave up alerts. See the limits below.
 
 **Most items have no count, so they have no limit.** Only 7 of the 150 items had a number on our spreadsheet. We store the rest as "not counted" instead of guessing 1, which would block the second person from taking a screwdriver. Admins can add counts.
 
+**Photos admins add are saved inside the item.** Firebase's file storage needs a paid plan. So the app crops each photo to 400 × 400, which makes it around 20 KB, and saves it as text with the item. Every phone downloads all of them, so this would get slow with hundreds of added photos.
+
 **No login for students.** The team wanted to just type a name. Faster, but see the limits.
 
 **React and TypeScript**, the same as the class scouting app, so next year's team can maintain it. React also makes names safe to show: someone who types code as their name just sees it as text.
