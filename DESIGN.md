@@ -4,6 +4,8 @@
 
 Tools and parts leave the shop shelves and nobody knows who has them. In the shop that wastes time. At a competition, with minutes between matches, hunting for the torque wrench can mean going out with a loose battery terminal.
 
+**Who it's for:** anyone in the shop checking out tools during build season, the pit crew finding out whether a tool is in the pit between matches, and leads and mentors checking who still has what at pack-up. Admins (leads and mentors) also set up items and clear late flags.
+
 A sign-out sheet only works if people fill it in, so checking out has to be faster than not bothering: one name (remembered after the first time), one dropdown, one tap.
 
 ## How it fits together
@@ -68,6 +70,19 @@ We gave up alerts. See the limits below.
 **No login for students.** The team wanted to just type a name. Faster, but see the limits.
 
 **React and TypeScript**, the same as the class scouting app, so next year's team can maintain it. React also makes names safe to show: someone who types code as their name just sees it as text.
+
+## Acceptance criteria
+
+From our kickoff issue, and where each one stands at v1.0:
+
+| Criterion | Met? | Where |
+|---|---|---|
+| Type your name and pick an item from a dropdown | Yes | `src/components/CheckOutForm.tsx` |
+| A 1-hour timer, with one 1-hour extension | Yes. Admins can also change both for any item. | `src/loan.ts`, `firestore.rules` |
+| Flag people who don't return things on time | Yes | `isOverdue` in `src/loan.ts`, the admin report |
+| Only admins see the reports | Yes. Enforced by the database rules, not just hidden. | `firestore.rules`, `src/admins.ts` |
+| A photo of each item | Partly. All 150 have one, but it shows the kind of item, not ours. Admins can replace any photo with a real one in Inventory Config. | `public/items/`, `src/components/ItemForm.tsx` |
+| Works on phones and computers | Yes, tested at six screen sizes | TESTING.md |
 
 ## Known limits
 
