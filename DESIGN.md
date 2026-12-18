@@ -73,16 +73,21 @@ We gave up alerts. See the limits below.
 
 ## Acceptance criteria
 
-From our kickoff issue, and where each one stands at v1.0:
+The "Done means" list from our kickoff issue (#1), and where each one stands at v1.0:
 
 | Criterion | Met? | Where |
 |---|---|---|
-| Type your name and pick an item from a dropdown | Yes | `src/components/CheckOutForm.tsx` |
-| A 1-hour timer, with one 1-hour extension | Yes. Admins can also change both for any item. | `src/loan.ts`, `firestore.rules` |
-| Flag people who don't return things on time | Yes | `isOverdue` in `src/loan.ts`, the admin report |
-| Only admins see the reports | Yes. Enforced by the database rules, not just hidden. | `firestore.rules`, `src/admins.ts` |
-| A photo of each item | Partly. All 150 have one, but it shows the kind of item, not ours. Admins can replace any photo with a real one in Inventory Config. | `public/items/`, `src/components/ItemForm.tsx` |
-| Works on phones and computers | Yes, tested at six screen sizes | TESTING.md |
+| All 150 items from our spreadsheet are on the site with photos | Yes. The photos show the kind of item, not our exact one, but admins can replace any of them in Inventory Config. | `data/inventory.json`, `tests/data.test.ts` |
+| Check out on a phone with a name, a dropdown and one tap | Yes | `src/components/CheckOutForm.tsx` |
+| The timer starts at 1 hour and can be extended once, by 1 hour | Yes. Admins can also change both for any item. | `src/loan.ts`, `firestore.rules` |
+| A late item flags the person, even if nobody has the app open | Yes. The flag is worked out from the times, never saved, so nothing has to be awake to set it. | `isOverdue` in `src/loan.ts` |
+| Only emails on the admin list can read the report, and the database refuses everyone else | Yes | `firestore.rules`, rule tests under "the admin report" |
+| Two people can't both check out the last one of a counted item | Yes when online. With no wifi both phones can, and the second is cancelled when it reconnects (see Known limits). | `firestore.rules`, rule test "lets only one person win" |
+| With no wifi, the app opens, the timer keeps counting, and returns send when wifi is back | Yes. A return counts when it reaches the server, so it can look late (see Known limits). | `public/sw.js`, `src/firebase.ts` |
+| It works on computers, phones and tablets | Yes, tested at six screen sizes | TESTING.md |
+| A teammate can run it from the README, and the tests run from a command | Yes: `npm run demo`, `npm test` and `npm run test:rules`, also run on every pull request | README.md, `.github/workflows/ci.yml` |
+
+**Changed from the kickoff plan:** the issue gave Ivan a "Download report" button. It wasn't built. Ivan's work went to the `out` count fix in #19 instead, a security bug found while reviewing #8.
 
 ## Known limits
 
