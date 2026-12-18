@@ -10,7 +10,7 @@ An inventory system that tracks everything in the Team 1515 shop and who has it 
 - **For admins:** sign in with Google, or an email and password, to see who hasn't returned what, clear late flags for a new season, add, change or remove items, and set how long each one can be borrowed.
 - **On any device:** it's one website. On a phone or tablet, add it to the home screen and it opens like an app, even with no wifi.
 
-Demo video: *add the link here*
+Demo video: (https://youtu.be/_SecrTvUNl4)
 
 | Inventory on a computer | Admin report |
 |---|---|
