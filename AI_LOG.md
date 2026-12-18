@@ -77,6 +77,17 @@
   - Admin sign-in couldn't be tested in a browser from Claude's session, so pressing Mark returned was only checked by a database rule test.
 - **What I kept, changed or rejected, and why:** Ivan: "I really liked Claude's fix for the `out` count problem. It writes the checkout's ID in `lastCheckout`, so the database rules don't let anyone change an item's `out` count by one without a real checkout or return. It worked well, and Ilay and I couldn't find a big fault, so we decided to use Claude's code."
 
+## 2026-12-17: understanding the project, and a feature we didn't add
+
+- **Tool:** Claude Code
+- **What I asked for:** A full walkthrough of how the project works and why each file is where it is, so I could understand all of it. Then I asked about fixing one of the known limits in DESIGN.md to add more code before the deadline.
+- **What it did:** Explained the whole app. Warned that with the deadline close, the missing deliverables (release, video link, CONTRIBUTING) mattered more than new code. When I asked anyway, it wrote a feature that saves the phone's own time when something is returned with no wifi, so admins can see when a late return was really on time. It ran the tests and made 5 commits on a branch in its own session.
+- **What it got wrong, and how that was caught:**
+  - It said PR #20 wasn't merged yet. It was, and fetching `main` again showed it.
+  - Its first draft of the acceptance criteria in DESIGN.md was guessed from this log, because it couldn't read our issues at first. Once it could, it compared the draft with the kickoff issue (#1). The list was different, so it rewrote the section to match the issue. That's also how we noticed the "Download report" button from the kickoff plan was never built.
+- **What I kept, changed or rejected, and why:** Rejected the feature. The branch was deleted without being pushed. Ivan: "I decided not to add new code at the end. I'd have needed to understand every line of a change I didn't write, and finishing the release and the documents mattered more. It's listed as a next step in the v1.0 release instead."
+- **Also used for:** Checking the repo against the rubric, and drafting the last changes to CONTRIBUTING.md and DESIGN.md and the v1.0 release notes, which we reviewed before merging.
+
 <!-- Copy this for each new entry:
 
 ## DATE: what it was for

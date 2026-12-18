@@ -4,6 +4,8 @@
 
 Tools and parts leave the shop shelves and nobody knows who has them. In the shop that wastes time. At a competition, with minutes between matches, hunting for the torque wrench can mean going out with a loose battery terminal.
 
+**Who it's for:** anyone in the shop checking out tools during build season, the pit crew finding out whether a tool is in the pit between matches, and leads and mentors checking who still has what at pack-up. Admins (leads and mentors) also set up items and clear late flags.
+
 A sign-out sheet only works if people fill it in, so checking out has to be faster than not bothering: one name (remembered after the first time), one dropdown, one tap.
 
 ## How it fits together
@@ -68,6 +70,24 @@ We gave up alerts. See the limits below.
 **No login for students.** The team wanted to just type a name. Faster, but see the limits.
 
 **React and TypeScript**, the same as the class scouting app, so next year's team can maintain it. React also makes names safe to show: someone who types code as their name just sees it as text.
+
+## Acceptance criteria
+
+The "Done means" list from our kickoff issue (#1), and where each one stands at v1.0:
+
+| Criterion | Met? | Where |
+|---|---|---|
+| All 150 items from our spreadsheet are on the site with photos | Yes. The photos show the kind of item, not our exact one, but admins can replace any of them in Inventory Config. | `data/inventory.json`, `tests/data.test.ts` |
+| Check out on a phone with a name, a dropdown and one tap | Yes | `src/components/CheckOutForm.tsx` |
+| The timer starts at 1 hour and can be extended once, by 1 hour | Yes. Admins can also change both for any item. | `src/loan.ts`, `firestore.rules` |
+| A late item flags the person, even if nobody has the app open | Yes. The flag is worked out from the times, never saved, so nothing has to be awake to set it. | `isOverdue` in `src/loan.ts` |
+| Only emails on the admin list can read the report, and the database refuses everyone else | Yes | `firestore.rules`, rule tests under "the admin report" |
+| Two people can't both check out the last one of a counted item | Yes when online. With no wifi both phones can, and the second is cancelled when it reconnects (see Known limits). | `firestore.rules`, rule test "lets only one person win" |
+| With no wifi, the app opens, the timer keeps counting, and returns send when wifi is back | Yes. A return counts when it reaches the server, so it can look late (see Known limits). | `public/sw.js`, `src/firebase.ts` |
+| It works on computers, phones and tablets | Yes, tested at six screen sizes | TESTING.md |
+| A teammate can run it from the README, and the tests run from a command | Yes: `npm run demo`, `npm test` and `npm run test:rules`, also run on every pull request | README.md, `.github/workflows/ci.yml` |
+
+**Changed from the kickoff plan:** the issue gave Ivan a "Download report" button. It wasn't built. Ivan's work went to the `out` count fix in #19 instead, a security bug found while reviewing #8.
 
 ## Known limits
 
