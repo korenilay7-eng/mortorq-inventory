@@ -9,7 +9,7 @@
   - Its first offline version opened to a blank page. It had looked right in the code. Reloading with the network off showed it.
   - Its demo script crashed on Windows the first time it ran.
 - **What it left out on purpose:** Two things on the spreadsheet, "Flamethrower" and "Knife collection", because the sheet says they're unconfirmed.
-- **What we kept, changed or rejected, and why:** **TO DO: fill this in as you review each pull request.**
+- **What we kept, changed or rejected, and why:** Ivan: "The first version very closely matched what I wanted originally. Originally, I wanted a website that anyone in MorTorq could use on their phone or computer that would easily allow people to check out and return parts. One thing that was pretty difficult to implement that I'm glad we kept was the huge list of parts. To get it, we made a voice memo of Wolf walking around the shop and telling us each part one by one. It was such a hassle, but the specificity that we got with the parts list makes sure that no one gets confused with what part they're using."
 
 ## 2026-12-11: putting it online
 
@@ -24,7 +24,7 @@
 - **Tool:** Claude Code (Claude Opus 5.5)
 - **What we asked for:** Make sure it works on computers, phones and tablets.
 - **What it did:** Measured every page at six screen sizes. Made admin sign-in work when a phone blocks pop-ups, and fixed buttons that stayed shaded after a tap.
-- **What we kept, changed or rejected, and why:** **TO DO**
+- **What we kept, changed or rejected, and why:** Ivan: "Yes, the website feels and works great. I really enjoy the clean design of the search function because it makes it easy to find the exact part that you want. I think that we can use this throughout the whole season, and especially while building. In the rush of the last few weeks before comp, things get really hectic and sometimes parts aren't looked after carefully and go missing. So, this organized system is really useful to keep everything in place. Something I'd still like to change is to add more total items for some parts, so we know exactly how many are in the shop."
 
 ## 2026-12-11: animations and our own dropdown
 
@@ -40,7 +40,7 @@
 - **What we asked for:** Add what the README was missing.
 - **What it did:** Added the live link, team, screenshots and test steps.
 - **What it got wrong, and how that was caught:** Admin sign-in was broken in practice mode. Taking the admin screenshot showed it, and it was fixed.
-- **What we kept, changed or rejected, and why:** **TO DO**
+- **What we kept, changed or rejected, and why:** Ivan: "I think that since we put the website really front and center in the README, it will be very easy to find. Maybe we could put it higher to make it easier to find for people who don't know GitHub well, so maybe I would change the order of the information."
 
 ## 2026-12-16: Inventory Config
 
@@ -75,7 +75,7 @@
   - It couldn't push at first, because the Claude GitHub App wasn't approved on our repo. It pushed and opened #19 once Ilay approved it.
   - Phones with the old version of the site still open will have checkouts and returns refused until they reopen the app with wifi.
   - Admin sign-in couldn't be tested in a browser from Claude's session, so pressing Mark returned was only checked by a database rule test.
-- **What I kept, changed or rejected, and why:** **TO DO**
+- **What I kept, changed or rejected, and why:** Ivan: "I really liked Claude's fix for the `out` count problem. It writes the checkout's ID in `lastCheckout`, so the database rules don't let anyone change an item's `out` count by one without a real checkout or return. It worked well, and Ilay and I couldn't find a big fault, so we decided to use Claude's code."
 
 <!-- Copy this for each new entry:
 
